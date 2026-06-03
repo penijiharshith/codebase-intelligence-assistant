@@ -7,6 +7,7 @@ from typing import Any
 from app.services.chat_service import (
     LLMAPIError,
     LLMConfigurationError,
+    generate_llm_text,
     get_llm_settings,
 )
 
@@ -344,13 +345,16 @@ def generate_architecture_llm_response(
     context: str,
 ) -> str:
     """Generate an architecture explanation with the configured LLM."""
-    if provider == "openai":
-        return _generate_openai_architecture(model, temperature, context)
-
-    if provider == "gemini":
-        return _generate_gemini_architecture(model, temperature, context)
-
-    raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    return _clean_llm_text(
+        generate_llm_text(
+            provider=provider,
+            model=model,
+            temperature=temperature,
+            system_prompt=ARCHITECTURE_SYSTEM_PROMPT,
+            user_prompt=context,
+            request_label="architecture",
+        )
+    )
 
 
 def describe_frontend(framework: str) -> str:

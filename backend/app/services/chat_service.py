@@ -7,9 +7,11 @@ from app.services.search_service import MAX_TOP_K, search_chunks
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_LLM_PROVIDER = "openai"
-DEFAULT_LLM_MODEL = "gpt-4o-mini"
+DEFAULT_LLM_PROVIDER = "ollama"
+DEFAULT_LLM_MODEL = "qwen2.5-coder:3b"
 DEFAULT_LLM_TEMPERATURE = 0.3
+DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434/v1"
+DEFAULT_LLM_TIMEOUT_SECONDS = 180.0
 
 SYSTEM_PROMPT = """
 You are a code analysis expert. Answer questions about the codebase using the provided code chunks.
@@ -156,30 +158,67 @@ def generate_llm_answer(
     question: str,
 ) -> str:
     """Generate an answer with the configured LLM provider."""
-    if provider == "openai":
-        return _generate_openai_answer(
+    return _clean_answer(
+        generate_llm_text(
+            provider=provider,
             model=model,
             temperature=temperature,
-            context=context,
-            question=question,
+            system_prompt=SYSTEM_PROMPT,
+            user_prompt=_build_user_prompt(context=context, question=question),
+            request_label="chat",
+        )
+    )
+
+
+def generate_llm_text(
+    provider: str,
+    model: str,
+    temperature: float,
+    system_prompt: str,
+    user_prompt: str,
+    request_label: str,
+    response_format: dict[str, str] | None = None,
+) -> str:
+    """Generate text with the configured provider without leaking provider keys."""
+    if provider == "openai":
+        return _generate_openai_text(
+            model=model,
+            temperature=temperature,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            request_label=request_label,
+            response_format=response_format,
         )
 
     if provider == "gemini":
-        return _generate_gemini_answer(
+        return _generate_gemini_text(
             model=model,
             temperature=temperature,
-            context=context,
-            question=question,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            request_label=request_label,
         )
 
-    raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    if provider == "ollama":
+        return _generate_ollama_text(
+            model=model,
+            temperature=temperature,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            request_label=request_label,
+            response_format=response_format,
+        )
+
+    raise LLMConfigurationError("LLM_PROVIDER must be 'ollama', 'openai', or 'gemini'.")
 
 
-def _generate_openai_answer(
+def _generate_openai_text(
     model: str,
     temperature: float,
-    context: str,
-    question: str,
+    system_prompt: str,
+    user_prompt: str,
+    request_label: str,
+    response_format: dict[str, str] | None = None,
 ) -> str:
     api_key = os.getenv("OPENAI_API_KEY")
 
@@ -189,33 +228,37 @@ def _generate_openai_answer(
     try:
         from openai import OpenAI
 
-        client = OpenAI(api_key=api_key)
+        client = OpenAI(api_key=api_key, timeout=_get_llm_timeout_seconds())
+        request_kwargs: dict[str, Any] = {}
+
+        if response_format:
+            request_kwargs["response_format"] = response_format
+
         response = client.chat.completions.create(
             model=model,
             temperature=temperature,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {
-                    "role": "user",
-                    "content": _build_user_prompt(context=context, question=question),
-                },
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
             ],
+            **request_kwargs,
         )
 
-        answer = response.choices[0].message.content
+        response_text = response.choices[0].message.content
     except Exception as error:
         raise LLMAPIError(
-            "OpenAI request failed. Check OPENAI_API_KEY, LLM_MODEL, and network access."
+            f"OpenAI {request_label} request failed. Check OPENAI_API_KEY, LLM_MODEL, and network access."
         ) from error
 
-    return _clean_answer(answer)
+    return _clean_llm_text(response_text)
 
 
-def _generate_gemini_answer(
+def _generate_gemini_text(
     model: str,
     temperature: float,
-    context: str,
-    question: str,
+    system_prompt: str,
+    user_prompt: str,
+    request_label: str,
 ) -> str:
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -228,16 +271,60 @@ def _generate_gemini_answer(
         genai.configure(api_key=api_key)
         gemini_model = genai.GenerativeModel(model_name=model)
         response = gemini_model.generate_content(
-            _build_gemini_prompt(context=context, question=question),
+            "\n\n".join([f"System: {system_prompt}", user_prompt]),
             generation_config={"temperature": temperature},
         )
-        answer = response.text
+        response_text = response.text
     except Exception as error:
         raise LLMAPIError(
-            "Gemini request failed. Check GEMINI_API_KEY, LLM_MODEL, and network access."
+            f"Gemini {request_label} request failed. Check GEMINI_API_KEY, LLM_MODEL, and network access."
         ) from error
 
-    return _clean_answer(answer)
+    return _clean_llm_text(response_text)
+
+
+def _generate_ollama_text(
+    model: str,
+    temperature: float,
+    system_prompt: str,
+    user_prompt: str,
+    request_label: str,
+    response_format: dict[str, str] | None = None,
+) -> str:
+    base_url = os.getenv("OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL).strip()
+
+    try:
+        from openai import OpenAI
+
+        client = OpenAI(
+            base_url=base_url,
+            api_key="ollama",
+            timeout=_get_llm_timeout_seconds(),
+        )
+        request_kwargs: dict[str, Any] = {}
+
+        if response_format:
+            request_kwargs["response_format"] = response_format
+
+        response = client.chat.completions.create(
+            model=model,
+            temperature=temperature,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            **request_kwargs,
+        )
+        response_text = response.choices[0].message.content
+    except Exception as error:
+        raise LLMAPIError(
+            "Ollama "
+            f"{request_label} request failed. Make sure Ollama is running on "
+            "localhost:11434, OLLAMA_BASE_URL is correct, and the configured "
+            "LLM_MODEL is pulled locally."
+        ) from error
+
+    return _clean_llm_text(response_text)
 
 
 def _build_user_prompt(context: str, question: str) -> str:
@@ -251,20 +338,19 @@ def _build_user_prompt(context: str, question: str) -> str:
     )
 
 
-def _build_gemini_prompt(context: str, question: str) -> str:
-    return "\n\n".join(
-        [
-            f"System: {SYSTEM_PROMPT}",
-            _build_user_prompt(context=context, question=question),
-        ]
-    )
-
-
 def _clean_answer(answer: str | None) -> str:
+    return _clean_llm_text(answer)
+
+
+def _clean_llm_text(answer: str | None) -> str:
     if not answer or not answer.strip():
         raise LLMAPIError("The LLM returned an empty answer.")
 
     return answer.strip()
+
+
+def _get_llm_timeout_seconds() -> float:
+    return _get_float_env("LLM_TIMEOUT_SECONDS", DEFAULT_LLM_TIMEOUT_SECONDS)
 
 
 def _get_float_env(name: str, default: float) -> float:

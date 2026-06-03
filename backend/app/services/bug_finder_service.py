@@ -9,6 +9,7 @@ from typing import Any
 from app.services.chat_service import (
     LLMAPIError,
     LLMConfigurationError,
+    generate_llm_text,
     get_llm_settings,
 )
 
@@ -273,12 +274,15 @@ def generate_bug_finder_llm_response(
     context: str,
 ) -> dict[str, Any]:
     """Ask the configured LLM for structured bug findings."""
-    if provider == "openai":
-        response_text = _generate_openai_bug_report(model, temperature, context)
-    elif provider == "gemini":
-        response_text = _generate_gemini_bug_report(model, temperature, context)
-    else:
-        raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    response_text = generate_llm_text(
+        provider=provider,
+        model=model,
+        temperature=temperature,
+        system_prompt=BUG_FINDER_SYSTEM_PROMPT,
+        user_prompt=context,
+        request_label="bug finder",
+        response_format={"type": "json_object"},
+    )
 
     return parse_bug_json(response_text)
 

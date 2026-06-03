@@ -10,6 +10,7 @@ from typing import Any
 from app.services.chat_service import (
     LLMAPIError,
     LLMConfigurationError,
+    generate_llm_text,
     get_llm_settings,
 )
 from app.utils.file_utils import should_ignore_directory
@@ -533,12 +534,15 @@ def generate_security_llm_response(
     context: str,
 ) -> dict[str, Any]:
     """Ask the configured LLM for structured security findings."""
-    if provider == "openai":
-        response_text = _generate_openai_security_report(model, temperature, context)
-    elif provider == "gemini":
-        response_text = _generate_gemini_security_report(model, temperature, context)
-    else:
-        raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    response_text = generate_llm_text(
+        provider=provider,
+        model=model,
+        temperature=temperature,
+        system_prompt=SECURITY_SYSTEM_PROMPT,
+        user_prompt=context,
+        request_label="security scan",
+        response_format={"type": "json_object"},
+    )
 
     return parse_security_json(response_text)
 

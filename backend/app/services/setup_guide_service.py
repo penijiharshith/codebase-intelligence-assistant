@@ -18,6 +18,7 @@ from app.services.architecture_service import (
 from app.services.chat_service import (
     LLMAPIError,
     LLMConfigurationError,
+    generate_llm_text,
     get_llm_settings,
 )
 
@@ -566,12 +567,15 @@ def generate_setup_guide_llm_response(
     context: str,
 ) -> dict[str, Any]:
     """Ask the configured LLM for structured setup guide JSON."""
-    if provider == "openai":
-        response_text = _generate_openai_setup_guide(model, temperature, context)
-    elif provider == "gemini":
-        response_text = _generate_gemini_setup_guide(model, temperature, context)
-    else:
-        raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    response_text = generate_llm_text(
+        provider=provider,
+        model=model,
+        temperature=temperature,
+        system_prompt=SETUP_GUIDE_SYSTEM_PROMPT,
+        user_prompt=context,
+        request_label="setup guide",
+        response_format={"type": "json_object"},
+    )
 
     return parse_setup_json(response_text)
 

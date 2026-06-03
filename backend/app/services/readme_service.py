@@ -20,6 +20,7 @@ from app.services.architecture_service import (
 from app.services.chat_service import (
     LLMAPIError,
     LLMConfigurationError,
+    generate_llm_text,
     get_llm_settings,
 )
 
@@ -172,8 +173,7 @@ def generate_readme(
         "repo_name": cleaned_repo_name,
         "readme_content": readme_content,
         "sections": sections,
-        "includes_setup": _has_section(readme_content, "Installation")
-        or _has_section(readme_content, "Running the Project"),
+        "includes_setup": _includes_setup_content(readme_content, sections),
         "includes_api_docs": bool(api_routes) and _has_section(readme_content, "API"),
         "generated_at": datetime.now(timezone.utc).date().isoformat(),
         "template": cleaned_template,
@@ -504,13 +504,16 @@ def generate_readme_llm_response(
     context: str,
 ) -> str:
     """Generate README Markdown with the configured LLM provider."""
-    if provider == "openai":
-        return _generate_openai_readme(model, temperature, context)
-
-    if provider == "gemini":
-        return _generate_gemini_readme(model, temperature, context)
-
-    raise LLMConfigurationError("LLM_PROVIDER must be either 'openai' or 'gemini'.")
+    return _clean_readme_text(
+        generate_llm_text(
+            provider=provider,
+            model=model,
+            temperature=temperature,
+            system_prompt=README_SYSTEM_PROMPT,
+            user_prompt=context,
+            request_label="README",
+        )
+    )
 
 
 def detect_readme_sections(readme_content: str, template: str) -> list[str]:
@@ -557,6 +560,21 @@ def detect_readme_sections(readme_content: str, template: str) -> list[str]:
         ]
 
     return sections
+
+
+def _includes_setup_content(readme_content: str, sections: list[str]) -> bool:
+    setup_headings = [
+        "Installation",
+        "Running the Project",
+        "Setup",
+        "Quick Start",
+        "Deployment",
+        "Usage",
+    ]
+
+    return any(section in sections for section in {"installation", "usage"}) or any(
+        _has_section(readme_content, heading) for heading in setup_headings
+    )
 
 
 def markdown_to_basic_html(markdown_text: str) -> str:

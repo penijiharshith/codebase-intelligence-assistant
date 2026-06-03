@@ -31,13 +31,22 @@ FastAPI backend for the Codebase Intelligence Assistant project.
    CHUNK_SIZE=1000
    CHUNK_OVERLAP=100
    TOP_K_DEFAULT=5
-   LLM_PROVIDER=openai
-   LLM_MODEL=gpt-4o-mini
+   LLM_PROVIDER=ollama
+   LLM_MODEL=qwen2.5-coder:3b
+   OLLAMA_BASE_URL=http://localhost:11434/v1
    LLM_TEMPERATURE=0.3
    ```
 
-   To use OpenAI embeddings or chat, add `OPENAI_API_KEY`.
-   To use Gemini chat, set `LLM_PROVIDER=gemini`, set `LLM_MODEL=gemini-2.0-flash`, and add `GEMINI_API_KEY`.
+   For local chat and AI analysis, install Ollama and pull the local model:
+
+   ```bash
+   curl -fsSL https://ollama.com/install.sh | sh
+   ollama serve
+   ollama pull qwen2.5-coder:3b
+   ```
+
+   To use OpenAI chat instead, set `LLM_PROVIDER=openai`, set `LLM_MODEL=gpt-4o-mini`, and add `OPENAI_API_KEY`.
+   To use Gemini chat instead, set `LLM_PROVIDER=gemini`, set `LLM_MODEL=gemini-2.0-flash`, and add `GEMINI_API_KEY`.
 
 5. Run the backend:
 
