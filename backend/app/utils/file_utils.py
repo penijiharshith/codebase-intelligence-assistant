@@ -16,6 +16,7 @@ EXTENSION_LANGUAGE_MAP = {
     ".sql": "sql",
     ".html": "html",
     ".css": "css",
+    ".php": "php",
 }
 
 IGNORED_PATH_PARTS = {
