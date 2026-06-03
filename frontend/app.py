@@ -51,22 +51,7 @@ if "backend_url" not in st.session_state:
 
 with st.sidebar:
     st.title("Codebase AI")
-    backend_url = st.text_input(
-        "Backend URL",
-        value=st.session_state["backend_url"],
-    )
-    set_backend_url(backend_url)
     render_backend_health(st.session_state["backend_url"])
-
-    st.divider()
-    st.caption("AI provider")
-    st.text("Active provider: Ollama")
-    st.text("Local model: qwen2.5-coder:3b")
-
-    openai_configured = bool(os.getenv("OPENAI_API_KEY"))
-    gemini_configured = bool(os.getenv("GEMINI_API_KEY"))
-    st.text(f"OpenAI fallback: {'Configured' if openai_configured else 'Not configured'}")
-    st.text(f"Gemini fallback: {'Configured' if gemini_configured else 'Not configured'}")
 
 pages = [
     st.Page("pages/1_home.py", title="Home"),
