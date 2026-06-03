@@ -62,16 +62,6 @@ def render_backend_health(base_url: str) -> None:
     st.success("Backend online")
 
 
-def mask_secret(secret: str | None) -> str:
-    if not secret:
-        return "not set"
-
-    if len(secret) <= 8:
-        return "****"
-
-    return f"{secret[:4]}...{secret[-4:]}"
-
-
 def language_badge(language: str) -> str:
     color = LANGUAGE_COLORS.get(language.lower(), "#e2e8f0")
     safe_language = html.escape(language or "text")

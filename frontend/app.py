@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from ui_helpers import mask_secret, render_backend_health, set_backend_url
+from ui_helpers import render_backend_health, set_backend_url
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent
@@ -59,9 +59,14 @@ with st.sidebar:
     render_backend_health(st.session_state["backend_url"])
 
     st.divider()
-    st.caption("API keys")
-    st.text("OpenAI: " + mask_secret(os.getenv("OPENAI_API_KEY")))
-    st.text("Gemini: " + mask_secret(os.getenv("GEMINI_API_KEY")))
+    st.caption("AI provider")
+    st.text("Active provider: Ollama")
+    st.text("Local model: qwen2.5-coder:3b")
+
+    openai_configured = bool(os.getenv("OPENAI_API_KEY"))
+    gemini_configured = bool(os.getenv("GEMINI_API_KEY"))
+    st.text(f"OpenAI fallback: {'Configured' if openai_configured else 'Not configured'}")
+    st.text(f"Gemini fallback: {'Configured' if gemini_configured else 'Not configured'}")
 
 pages = [
     st.Page("pages/1_home.py", title="Home"),
