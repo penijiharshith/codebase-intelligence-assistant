@@ -1,0 +1,13 @@
+.env
+backend/.env
+frontend/.env
+.venv/
+venv/
+**pycache**/
+__pycache__/
+*.pyc
+*.py[cod]
+.DS_Store
+backend/repos/
+backend/chroma_db/
+frontend/.streamlit/secrets.toml
