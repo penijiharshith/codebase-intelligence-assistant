@@ -8,7 +8,7 @@ from app.services.search_service import MAX_TOP_K, search_chunks
 logger = logging.getLogger(__name__)
 
 DEFAULT_LLM_PROVIDER = "openai"
-DEFAULT_LLM_MODEL = "gpt-3.5-turbo"
+DEFAULT_LLM_MODEL = "gpt-4o-mini"
 DEFAULT_LLM_TEMPERATURE = 0.3
 
 SYSTEM_PROMPT = """

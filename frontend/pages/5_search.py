@@ -1,7 +1,6 @@
 import json
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 import api_client
 from components.citations import add_citations, display_citation_card
@@ -68,8 +67,7 @@ if results_payload and results_payload["repo_name"] == repo_name:
                 for line_index, line in enumerate(result["content"].splitlines()[:20])
             )
             st.code(preview, language=result["language"])
-            components.html(
-                f"""
+            copy_code_html = f"""
                 <button
                     style="
                         border: 1px solid #cbd5e1;
@@ -84,9 +82,8 @@ if results_payload and results_payload["repo_name"] == repo_name:
                 >
                     Copy code
                 </button>
-                """,
-                height=44,
-            )
+            """
+            st.iframe(copy_code_html, height=44)
 
             with st.expander("Full snippet"):
                 st.code(result["content"], language=result["language"])

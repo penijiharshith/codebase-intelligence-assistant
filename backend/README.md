@@ -32,12 +32,12 @@ FastAPI backend for the Codebase Intelligence Assistant project.
    CHUNK_OVERLAP=100
    TOP_K_DEFAULT=5
    LLM_PROVIDER=openai
-   LLM_MODEL=gpt-3.5-turbo
+   LLM_MODEL=gpt-4o-mini
    LLM_TEMPERATURE=0.3
    ```
 
    To use OpenAI embeddings or chat, add `OPENAI_API_KEY`.
-   To use Gemini chat, set `LLM_PROVIDER=gemini`, set `LLM_MODEL=gemini-pro`, and add `GEMINI_API_KEY`.
+   To use Gemini chat, set `LLM_PROVIDER=gemini`, set `LLM_MODEL=gemini-2.0-flash`, and add `GEMINI_API_KEY`.
 
 5. Run the backend:
 

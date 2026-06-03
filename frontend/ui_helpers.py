@@ -2,7 +2,6 @@ import html
 import json
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 import api_client
 
@@ -91,8 +90,7 @@ def file_icon(language: str) -> str:
 def copy_button(label: str, text: str, key: str, height: int = 42) -> None:
     """Render a browser clipboard button for text snippets and citations."""
     safe_label = html.escape(label)
-    components.html(
-        f"""
+    button_html = f"""
         <button
             title="Copy to clipboard"
             style="
@@ -109,9 +107,8 @@ def copy_button(label: str, text: str, key: str, height: int = 42) -> None:
         >
             {safe_label}
         </button>
-        """,
-        height=height,
-    )
+    """
+    st.iframe(button_html, height=height)
 
 
 def repo_names(repos_payload: dict) -> list[str]:

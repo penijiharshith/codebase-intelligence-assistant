@@ -1,7 +1,6 @@
 import textwrap
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 import api_client
 from components.setup_display import (
@@ -108,8 +107,7 @@ def flatten_checklist(sections: dict) -> list[dict]:
 
 
 def print_button() -> None:
-    components.html(
-        """
+    print_button_html = """
         <button
             onclick="window.print()"
             style="
@@ -124,9 +122,8 @@ def print_button() -> None:
         >
             Print Guide
         </button>
-        """,
-        height=44,
-    )
+    """
+    st.iframe(print_button_html, height=44)
 
 
 try:
