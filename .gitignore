@@ -11,3 +11,5 @@ __pycache__/
 backend/repos/
 backend/chroma_db/
 frontend/.streamlit/secrets.toml
+react-frontend/node_modules/
+react-frontend/dist/
