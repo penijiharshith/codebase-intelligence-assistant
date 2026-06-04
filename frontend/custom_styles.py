@@ -9,6 +9,8 @@ def get_global_css() -> str:
     return f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
 
 *, *::before, *::after {{ box-sizing: border-box; }}
 
@@ -39,6 +41,16 @@ html, body, .stApp {{
 #MainMenu, footer, header, .stDeployButton {{
     visibility: hidden !important;
     display: none !important;
+}}
+
+/* Fix sidebar collapse button icon without hiding the sidebar. */
+[data-testid="stSidebarCollapseButton"] svg {{
+    display: none !important;
+}}
+
+[data-testid="stSidebarCollapseButton"] span {{
+    font-size: 0 !important;
+    visibility: hidden !important;
 }}
 
 [data-testid="stAppViewContainer"] {{
