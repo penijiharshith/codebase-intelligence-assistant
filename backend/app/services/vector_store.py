@@ -135,13 +135,13 @@ def list_collections() -> list[str]:
 
 def get_chunk_count(repo_name: str) -> int:
     """Return the number of chunks stored for a repository."""
-    collection = get_collection(repo_name)
+    collection = _get_read_collection(repo_name)
     return collection.count()
 
 
 def get_chunks_by_ids(repo_name: str, chunk_ids: list[str]) -> list[dict[str, Any]]:
     """Retrieve stored chunk metadata and content by ChromaDB ids."""
-    collection = get_collection(repo_name)
+    collection = _get_read_collection(repo_name)
 
     try:
         result = collection.get(
@@ -177,7 +177,7 @@ def get_chunks_by_ids(repo_name: str, chunk_ids: list[str]) -> list[dict[str, An
 
 def get_all_chunks(repo_name: str) -> list[dict[str, Any]]:
     """Retrieve all stored chunks for a repository."""
-    collection = get_collection(repo_name)
+    collection = _get_read_collection(repo_name)
 
     try:
         result = collection.get(include=["documents", "metadatas"])
@@ -307,7 +307,23 @@ def _get_client(repo_name: str):
     repo_chroma_path = _get_repo_chroma_path(repo_name)
     repo_chroma_path.mkdir(parents=True, exist_ok=True)
 
-    return chromadb.PersistentClient(path=str(repo_chroma_path))
+    try:
+        return chromadb.PersistentClient(path=str(repo_chroma_path))
+    except Exception as error:
+        raise VectorStoreError(
+            f"Failed to open ChromaDB storage for repo '{repo_name}'."
+        ) from error
+
+
+def _get_read_collection(repo_name: str):
+    client = _get_client(repo_name)
+
+    try:
+        return client.get_collection(name=_get_collection_name(repo_name))
+    except Exception as error:
+        raise VectorStoreError(
+            f"ChromaDB collection for repo '{repo_name}' was not found."
+        ) from error
 
 
 def _get_chroma_root() -> Path:

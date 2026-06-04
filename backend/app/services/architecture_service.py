@@ -159,17 +159,18 @@ def detect_framework(chunks: list[dict], language: str) -> str:
     else:
         patterns = {}
 
-    best_match = "Unknown"
-    best_score = 0
+    framework_match = _best_pattern_match(searchable_text, file_paths, patterns)
 
-    for framework, tokens in patterns.items():
-        score = sum(1 for token in tokens if token in searchable_text or token in file_paths)
+    if framework_match != "Unknown":
+        return framework_match
 
-        if score > best_score:
-            best_match = framework
-            best_score = score
+    if normalized_language == "frontend" and _has_vanilla_frontend_signal(chunks):
+        return "HTML, CSS, JavaScript"
 
-    return best_match
+    if normalized_language == "backend" and _has_php_signal(chunks):
+        return "PHP"
+
+    return "Unknown"
 
 
 def identify_entry_points(chunks: list) -> list[str]:
@@ -246,7 +247,7 @@ def detect_database(chunks: list[dict]) -> str:
         "MongoDB": ["mongodb", "mongoose", "pymongo"],
         "SQLite": ["sqlite", "sqlite3"],
         "Firebase": ["firebase", "firestore"],
-        "MySQL": ["mysql", "pymysql"],
+        "MySQL": ["mysql", "mysqli_connect", "mysqli_query", "new mysqli", "pymysql"],
         "Redis": ["redis"],
         "ChromaDB": ["chromadb", "chroma"],
     }
@@ -256,6 +257,10 @@ def detect_database(chunks: list[dict]) -> str:
 
 def detect_auth_method(chunks: list[dict]) -> str:
     text = _joined_text(chunks)
+
+    if _has_php_session_auth_signal(chunks, text):
+        return "Custom PHP session-based authentication"
+
     patterns = {
         "JWT": ["jwt", "bearer", "jsonwebtoken"],
         "OAuth": ["oauth", "openid", "google login", "github login"],
@@ -361,12 +366,18 @@ def describe_frontend(framework: str) -> str:
     if framework == "Unknown":
         return "No clear frontend framework was detected in the indexed chunks."
 
+    if framework == "HTML, CSS, JavaScript":
+        return "Plain HTML, CSS, and JavaScript provide the browser UI without a larger frontend framework."
+
     return f"{framework} appears to provide the user interface layer."
 
 
 def describe_backend(framework: str) -> str:
     if framework == "Unknown":
         return "No clear backend framework was detected in the indexed chunks."
+
+    if framework == "PHP":
+        return "PHP appears to handle server-side routing and application logic."
 
     return f"{framework} appears to handle server-side routing and application logic."
 
@@ -381,6 +392,9 @@ def describe_database(database_type: str) -> str:
 def describe_auth(auth_method: str) -> str:
     if auth_method == "Unknown":
         return "No clear authentication pattern was detected."
+
+    if auth_method == "Custom PHP session-based authentication":
+        return "The PHP code appears to manage login state with built-in session handling."
 
     return f"{auth_method} appears to be used for authentication or authorization."
 
@@ -505,6 +519,73 @@ def _joined_text(chunks: list[dict]) -> str:
         ).lower()
         for chunk in chunks
     )
+
+
+def _best_pattern_match(
+    searchable_text: str,
+    file_paths: str,
+    patterns: dict[str, list[str]],
+) -> str:
+    best_match = "Unknown"
+    best_score = 0
+
+    for framework, tokens in patterns.items():
+        score = sum(1 for token in tokens if token in searchable_text or token in file_paths)
+
+        if score > best_score:
+            best_match = framework
+            best_score = score
+
+    return best_match
+
+
+def _has_php_signal(chunks: list[dict]) -> bool:
+    return any(
+        chunk.get("language", "").lower() == "php"
+        or chunk.get("file_path", "").lower().endswith(".php")
+        or "<?php" in chunk.get("content", "").lower()
+        for chunk in chunks
+    )
+
+
+def _has_vanilla_frontend_signal(chunks: list[dict]) -> bool:
+    paths = [chunk.get("file_path", "").lower() for chunk in chunks]
+    text = _joined_text(chunks)
+
+    if any(path.endswith((".html", ".css")) for path in paths):
+        return True
+
+    browser_js_tokens = [
+        "document.",
+        "window.",
+        "addeventlistener",
+        "queryselector",
+        "getelementbyid",
+        "fetch(",
+    ]
+
+    return any(path.endswith(".js") for path in paths) and any(
+        token in text for token in browser_js_tokens
+    )
+
+
+def _has_php_session_auth_signal(chunks: list[dict], text: str) -> bool:
+    if not _has_php_signal(chunks):
+        return False
+
+    php_session_tokens = [
+        "session_start(",
+        "$_session",
+        "phpsessid",
+        "sessionstorage",
+        "session_id(",
+        "session_name(",
+    ]
+
+    if any(token in text for token in php_session_tokens):
+        return True
+
+    return "setcookie(" in text and "session" in text
 
 
 def _first_pattern_match(text: str, patterns: dict[str, list[str]]) -> str:
