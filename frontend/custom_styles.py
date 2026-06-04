@@ -18,6 +18,7 @@ def get_global_css() -> str:
     --cia-bg: {t['bg']};
     --cia-surface: {t['surface']};
     --cia-surface-elevated: {t['surface_elevated']};
+    --cia-surface-glass: {t['surface_glass']};
     --cia-border: {t['border']};
     --cia-border-light: {t['border_light']};
     --cia-primary: {t['primary']};
@@ -55,25 +56,52 @@ html, body, .stApp {{
 
 [data-testid="stAppViewContainer"] {{
     background:
-        radial-gradient(circle at 18% 10%, {t['primary_glow']} 0, transparent 27%),
-        radial-gradient(circle at 80% 2%, {t['accent_glow']} 0, transparent 24%),
+        radial-gradient(circle at 5% 12%, {t['accent_glow']} 0, transparent 24%),
+        radial-gradient(circle at 88% 5%, {t['primary_glow']} 0, transparent 26%),
+        linear-gradient(rgba(34, 48, 74, 0.20) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 48, 74, 0.16) 1px, transparent 1px),
         var(--cia-bg) !important;
+    background-size: auto, auto, 48px 48px, 48px 48px, auto !important;
 }}
 
 .block-container {{
     background: transparent !important;
-    max-width: 1200px !important;
-    padding: 2rem 2.5rem 3rem !important;
+    max-width: 1240px !important;
+    padding: 1.25rem 1.75rem 3rem !important;
 }}
 
 [data-testid="stSidebar"] {{
-    background: var(--cia-surface) !important;
+    background:
+        radial-gradient(circle at 25% 8%, {t['primary_glow']} 0, transparent 28%),
+        #080D19 !important;
     border-right: 1px solid var(--cia-border) !important;
+    min-width: 220px !important;
+    width: 220px !important;
 }}
 
 [data-testid="stSidebar"] * {{
     color: var(--cia-text) !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}}
+
+[data-testid="stSidebarNav"] ul {{
+    padding: 0.25rem 0 !important;
+}}
+
+[data-testid="stSidebarNav"] a {{
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    color: var(--cia-text-secondary) !important;
+    font-size: 13px !important;
+    margin: 2px 8px !important;
+    min-height: 36px !important;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}}
+
+[data-testid="stSidebarNav"] a:hover {{
+    background: rgba(124, 58, 237, 0.12) !important;
+    border-color: rgba(124, 58, 237, 0.28) !important;
+    color: var(--cia-text) !important;
 }}
 
 h1, h2, h3, h4, h5, h6, p, label, span, div {{
@@ -91,9 +119,9 @@ a {{
 .stButton > button,
 .stDownloadButton > button {{
     background: {t['gradient_primary']} !important;
-    border: none !important;
-    border-radius: 8px !important;
-    box-shadow: 0 0 20px {t['primary_glow']} !important;
+    border: 1px solid rgba(168, 85, 247, 0.45) !important;
+    border-radius: 9px !important;
+    box-shadow: 0 0 24px {t['primary_glow']} !important;
     color: white !important;
     font-size: 14px !important;
     font-weight: 600 !important;
@@ -116,7 +144,7 @@ a {{
 
 .stTextInput > div > div > input,
 .stTextArea textarea {{
-    background: var(--cia-surface-elevated) !important;
+    background: rgba(7, 11, 22, 0.72) !important;
     border: 1px solid var(--cia-border) !important;
     border-radius: 8px !important;
     color: var(--cia-text) !important;
@@ -134,7 +162,7 @@ a {{
 
 .stSelectbox > div > div,
 [data-baseweb="select"] > div {{
-    background: var(--cia-surface-elevated) !important;
+    background: rgba(18, 26, 45, 0.88) !important;
     border-color: var(--cia-border) !important;
     color: var(--cia-text) !important;
 }}
@@ -216,9 +244,10 @@ pre {{
 }}
 
 div[data-testid="stVerticalBlockBorderWrapper"] {{
-    background: var(--cia-surface) !important;
+    background: var(--cia-surface-glass, rgba(18, 26, 45, 0.78)) !important;
     border-color: var(--cia-border) !important;
     border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 48px rgba(0, 0, 0, 0.24) !important;
 }}
 
 ::-webkit-scrollbar {{ height: 6px; width: 6px; }}
@@ -433,6 +462,186 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
     animation: fadeInUp 0.5s ease forwards, glow-pulse 3.8s ease-in-out infinite;
 }}
 
+.stitch-topbar {{
+    align-items: center;
+    background: rgba(8, 13, 25, 0.72);
+    border: 1px solid var(--cia-border);
+    border-radius: 12px;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22);
+}}
+
+.stitch-kicker {{
+    color: var(--cia-accent);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}}
+
+.stitch-panel {{
+    background:
+        linear-gradient(180deg, rgba(18, 26, 45, 0.92), rgba(10, 16, 31, 0.88)),
+        var(--cia-surface);
+    border: 1px solid var(--cia-border);
+    border-radius: 14px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 20px 60px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    padding: 18px;
+    position: relative;
+}}
+
+.stitch-panel::before {{
+    background: linear-gradient(90deg, var(--cia-accent), var(--cia-primary), transparent);
+    content: "";
+    height: 1px;
+    left: 0;
+    opacity: 0.7;
+    position: absolute;
+    right: 0;
+    top: 0;
+}}
+
+.stitch-hero-stage {{
+    background:
+        radial-gradient(circle at 52% 28%, rgba(34, 211, 238, 0.22), transparent 24%),
+        radial-gradient(circle at 74% 60%, rgba(124, 58, 237, 0.22), transparent 30%),
+        linear-gradient(180deg, rgba(11, 18, 35, 0.88), rgba(7, 11, 22, 0.92));
+    border: 1px solid rgba(124, 58, 237, 0.48);
+    border-radius: 14px;
+    min-height: 210px;
+    overflow: hidden;
+    padding: 24px;
+    position: relative;
+}}
+
+.stitch-hero-stage::after {{
+    background:
+        linear-gradient(rgba(34, 211, 238, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.10) 1px, transparent 1px);
+    background-size: 28px 28px;
+    bottom: -30px;
+    content: "";
+    height: 120px;
+    left: 24px;
+    opacity: 0.55;
+    position: absolute;
+    right: 24px;
+    transform: perspective(420px) rotateX(64deg);
+    transform-origin: center bottom;
+}}
+
+.stitch-pipeline {{
+    align-items: center;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    margin-top: 28px;
+    position: relative;
+    z-index: 1;
+}}
+
+.stitch-pipeline-node {{
+    background: rgba(18, 26, 45, 0.78);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 14px;
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.12);
+    min-height: 106px;
+    padding: 14px;
+    text-align: center;
+}}
+
+.stitch-pipeline-icon {{
+    align-items: center;
+    background: rgba(34, 211, 238, 0.10);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    border-radius: 12px;
+    color: var(--cia-accent);
+    display: inline-flex;
+    font-size: 18px;
+    font-weight: 800;
+    height: 42px;
+    justify-content: center;
+    margin-bottom: 10px;
+    width: 42px;
+}}
+
+.stitch-mini-label {{
+    color: var(--cia-text-secondary);
+    font-size: 11px;
+    line-height: 1.4;
+}}
+
+.stitch-repo-card {{
+    background: linear-gradient(145deg, rgba(18, 26, 45, 0.96), rgba(9, 24, 38, 0.88));
+    border: 1px solid var(--cia-border);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    min-height: 154px;
+    padding: 16px;
+}}
+
+.stitch-result-card {{
+    background: rgba(12, 18, 34, 0.92);
+    border: 1px solid var(--cia-border);
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.24);
+    margin-bottom: 12px;
+    overflow: hidden;
+}}
+
+.stitch-side-panel {{
+    background: rgba(12, 18, 34, 0.86);
+    border: 1px solid var(--cia-border);
+    border-radius: 12px;
+    padding: 14px;
+}}
+
+.stitch-arch-stage {{
+    align-items: center;
+    background:
+        radial-gradient(circle at 50% 28%, rgba(124, 58, 237, 0.20), transparent 28%),
+        linear-gradient(180deg, rgba(18, 26, 45, 0.82), rgba(7, 11, 22, 0.92));
+    border: 1px solid var(--cia-border);
+    border-radius: 14px;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 14px 0;
+    min-height: 230px;
+    padding: 30px;
+}}
+
+.stitch-arch-node {{
+    background: rgba(18, 26, 45, 0.86);
+    border: 1px solid rgba(34, 211, 238, 0.26);
+    border-radius: 16px;
+    box-shadow: 0 0 34px rgba(34, 211, 238, 0.13);
+    padding: 18px 12px;
+    text-align: center;
+    transform: perspective(500px) rotateX(8deg);
+}}
+
+.stitch-finding-row {{
+    background: rgba(12, 18, 34, 0.92);
+    border: 1px solid var(--cia-border);
+    border-left: 3px solid var(--cia-danger);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 14px;
+}}
+
+.stitch-step-line {{
+    border-left: 1px solid rgba(34, 211, 238, 0.36);
+    margin-left: 12px;
+    padding-left: 18px;
+}}
+
 @media (max-width: 760px) {{
     .block-container {{
         padding: 1.25rem !important;
@@ -440,6 +649,11 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 
     .cia-message {{
         max-width: 96%;
+    }}
+
+    .stitch-pipeline,
+    .stitch-arch-stage {{
+        grid-template-columns: 1fr;
     }}
 }}
 </style>
@@ -453,29 +667,37 @@ def page_header(title: str, subtitle: str = "", icon: str = "") -> str:
     safe_icon = html.escape(icon)
 
     return f"""
-<div class="fade-in" style="margin-bottom:32px;">
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;">
-        <span style="font-size:32px;">{safe_icon}</span>
+<div class="stitch-topbar fade-in">
+    <div>
+        <div class="stitch-kicker">{safe_icon} Codebase Intelligence Assistant</div>
         <h1 style="
             color:{t['text']};
-            font-size:28px;
+            font-size:20px;
             font-weight:700;
             letter-spacing:0;
-            margin:0;
+            margin:4px 0 2px;
         ">{safe_title}</h1>
+        <p style="
+            color:{t['text_secondary']};
+            font-size:12px;
+            line-height:1.5;
+            margin:0;
+        ">{safe_subtitle}</p>
     </div>
-    <p style="
-        color:{t['text_secondary']};
-        font-size:15px;
-        line-height:1.6;
-        margin:0;
-        padding-left:46px;
-    ">{safe_subtitle}</p>
     <div style="
-        background:linear-gradient(90deg, {t['primary']} 0%, transparent 60%);
-        height:1px;
-        margin-top:16px;
-    "></div>
+        align-items:center;
+        background:{t['gradient_cool']};
+        border-radius:10px;
+        box-shadow:0 0 24px {t['accent_glow']};
+        color:white;
+        display:flex;
+        font-size:18px;
+        font-weight:800;
+        height:40px;
+        justify-content:center;
+        min-width:40px;
+        width:40px;
+    ">{safe_icon}</div>
 </div>
 """
 

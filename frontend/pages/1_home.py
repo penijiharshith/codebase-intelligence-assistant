@@ -1,76 +1,68 @@
 import streamlit as st
 
 import api_client
-from components.cards import render_card, render_stat_card
+from components.cards import render_stat_card
 from custom_styles import get_global_css, page_header
 from ui_helpers import backend_url, show_api_error
 
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    f"""
-    <div class="fade-in" style="
-        background:linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
-        border-radius:16px;
-        margin-bottom:32px;
-        overflow:hidden;
-        padding:48px 40px;
-        position:relative;
-    ">
-        <div style="
-            background:rgba(255,255,255,0.05);
-            border-radius:50%;
-            height:200px;
-            position:absolute;
-            right:-50px;
-            top:-50px;
-            width:200px;
-        "></div>
-        <h1 style="
-            color:white;
-            font-size:40px;
-            font-weight:800;
-            letter-spacing:0;
-            margin:0 0 12px;
-            position:relative;
-        ">Codebase Intelligence</h1>
-        <p style="
-            color:rgba(255,255,255,0.82);
-            font-size:18px;
-            line-height:1.6;
-            margin:0;
-            max-width:560px;
-            position:relative;
-        ">Understand any GitHub repository instantly. Ask questions, search semantically, and get answers with exact file citations.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-st.markdown(
-    page_header("Import Repository", "Paste a public GitHub URL to get started.", "📥"),
+    page_header("Dashboard Home & Repo Import", "Analyze your codebase with AI.", "⌘"),
     unsafe_allow_html=True,
 )
 
-intro_col, signal_col = st.columns([2, 1])
-
-with intro_col:
-    with st.container(border=True):
+with st.container(border=True):
+    st.markdown(
+        """
+        <div class="stitch-kicker">Import Repository</div>
+        <div style="color:#F8FAFC;font-size:15px;font-weight:700;margin:2px 0 10px;">
+            Connect a GitHub repository and build the searchable code graph.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    input_col, button_col = st.columns([4, 1.35])
+    with input_col:
         repo_url = st.text_input(
             "GitHub repository URL",
-            placeholder="https://github.com/user/repo.git",
+            placeholder="Enter GitHub URL, e.g. https://github.com/user/repo",
         )
+    with button_col:
+        st.write("")
         import_clicked = st.button(
             "Import Repository",
             type="primary",
             use_container_width=True,
         )
-
-with signal_col:
-    render_card(
-        title="Ready for analysis",
-        content="Clone a GitHub repository, read supported source files, create chunks, and store embeddings for search and chat.",
-        icon="AI",
-        variant="highlight",
+    st.markdown(
+        """
+        <div class="stitch-hero-stage">
+            <div class="stitch-pipeline">
+                <div class="stitch-pipeline-node">
+                    <div class="stitch-pipeline-icon">GH</div>
+                    <div style="color:#F8FAFC;font-weight:700;">GitHub Node</div>
+                    <div class="stitch-mini-label">Connected, fetching...</div>
+                </div>
+                <div class="stitch-pipeline-node">
+                    <div class="stitch-pipeline-icon">CH</div>
+                    <div style="color:#F8FAFC;font-weight:700;">File Chunks</div>
+                    <div class="stitch-mini-label">Processing code files</div>
+                </div>
+                <div class="stitch-pipeline-node">
+                    <div class="stitch-pipeline-icon">VE</div>
+                    <div style="color:#F8FAFC;font-weight:700;">Vector Embeddings</div>
+                    <div class="stitch-mini-label">Indexing semantic memory</div>
+                </div>
+                <div class="stitch-pipeline-node">
+                    <div class="stitch-pipeline-icon">AI</div>
+                    <div style="color:#F8FAFC;font-weight:700;">Search/Chat</div>
+                    <div class="stitch-mini-label">Ready for answers</div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 if import_clicked:
@@ -101,7 +93,7 @@ if import_clicked:
 last_import = st.session_state.get("last_import")
 
 if last_import:
-    st.markdown("### Latest import")
+    st.markdown("### Recent Activity")
     stat_col1, stat_col2, stat_col3 = st.columns(3)
 
     with stat_col1:
@@ -122,3 +114,20 @@ if last_import:
     if action_col3.button("Open Setup Guide", use_container_width=True):
         st.session_state["selected_repo"] = last_import["repo_name"]
         st.switch_page("pages/11_setup_guide.py")
+else:
+    st.markdown(
+        """
+        <div class="stitch-panel" style="margin-top:16px;">
+            <div class="stitch-kicker">Recent Activity</div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-top:12px;">
+                <div class="muted">Repo</div>
+                <div class="muted">Status</div>
+                <div class="muted">Time</div>
+                <div style="color:#A7B4C8;">No repository imported yet</div>
+                <div style="color:#6B7A90;">Waiting</div>
+                <div style="color:#6B7A90;">--</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )

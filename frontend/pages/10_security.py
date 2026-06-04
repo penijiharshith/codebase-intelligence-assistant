@@ -14,7 +14,7 @@ from ui_helpers import backend_url, repo_names, select_repo, show_api_error
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Security Scanner", "Review indexed code for security vulnerabilities and risky patterns.", "🔒"),
+    page_header("Security & Bug Analysis Dashboard", "Review indexed code for security vulnerabilities and risky patterns.", "△"),
     unsafe_allow_html=True,
 )
 

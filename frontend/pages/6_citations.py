@@ -38,7 +38,7 @@ def _citations_to_csv(items: list[dict]) -> str:
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Citations", "Track, export, and revisit code evidence from this session.", "✨"),
+    page_header("Chat Citations", "Track, export, and revisit code evidence from this session.", "◈"),
     unsafe_allow_html=True,
 )
 ensure_citations_state()

@@ -18,7 +18,7 @@ from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_a
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Setup Guide", "Generate onboarding instructions, environment notes, and run commands.", "⚙️"),
+    page_header("Documentation & Setup Guide Generator", "Generate onboarding instructions, environment notes, and run commands.", "▣"),
     unsafe_allow_html=True,
 )
 

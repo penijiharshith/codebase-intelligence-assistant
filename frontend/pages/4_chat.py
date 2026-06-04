@@ -54,7 +54,7 @@ def render_source_preview(source: dict) -> None:
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Chat", "Ask repository-aware questions and get cited answers.", "💬"),
+    page_header("AI Codebase Chat & Citations", "Ask code-aware questions and review exact source evidence.", "◈"),
     unsafe_allow_html=True,
 )
 
@@ -85,6 +85,7 @@ repo_name = control_col1.selectbox(
 top_k = control_col2.slider("Sources", min_value=1, max_value=20, value=5)
 
 with st.container(border=True):
+    st.markdown('<div class="stitch-kicker">Ask the indexed codebase</div>', unsafe_allow_html=True)
     question = st.text_area(
         "Question",
         placeholder="Ask how authentication, database access, routing, or setup works.",
@@ -156,7 +157,7 @@ for index, item in enumerate(history):
     with st.container(border=True):
         st.markdown("**Assistant**")
         st.markdown(item["answer"])
-        st.caption(f"Model: {item['model']} · Chunks used: {item['chunks_used']}")
+        st.caption(f"Chunks used: {item['chunks_used']}")
 
         source_results = item.get("search_results") or []
         fallback_sources = item.get("sources", [])

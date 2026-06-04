@@ -36,18 +36,22 @@ def display_data_flow_diagram(description: str) -> None:
     """Display a lightweight visual placeholder for data flow."""
     st.markdown(
         """
-        <div class="cia-flow">
-            <div class="cia-flow-node cia-depth">
+        <div class="stitch-arch-stage">
+            <div class="stitch-arch-node">
                 <strong>User Interface</strong>
                 <span>Collects user actions</span>
             </div>
-            <div class="cia-flow-node cia-depth">
+            <div class="stitch-arch-node">
                 <strong>Application Logic</strong>
                 <span>Validates and routes requests</span>
             </div>
-            <div class="cia-flow-node cia-depth">
+            <div class="stitch-arch-node">
                 <strong>Data Storage</strong>
                 <span>Reads and writes persistent data</span>
+            </div>
+            <div class="stitch-arch-node">
+                <strong>AI Layer</strong>
+                <span>Summarizes and retrieves context</span>
             </div>
         </div>
         """,
@@ -65,20 +69,20 @@ def display_architecture_diagram(summary: dict) -> None:
 
     st.markdown(
         f"""
-        <div class="cia-flow">
-            <div class="cia-flow-node cia-depth">
+        <div class="stitch-arch-stage">
+            <div class="stitch-arch-node">
                 <strong>{frontend}</strong>
                 <span>Frontend</span>
             </div>
-            <div class="cia-flow-node cia-depth">
+            <div class="stitch-arch-node">
                 <strong>{backend}</strong>
                 <span>Backend</span>
             </div>
-            <div class="cia-flow-node cia-depth">
+            <div class="stitch-arch-node">
                 <strong>{database}</strong>
                 <span>Database</span>
             </div>
-            <div class="cia-flow-node cia-depth">
+            <div class="stitch-arch-node">
                 <strong>{auth}</strong>
                 <span>Authentication</span>
             </div>

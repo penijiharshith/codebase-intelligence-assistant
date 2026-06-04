@@ -7,7 +7,7 @@ from ui_helpers import backend_url, language_badge, repo_names, select_repo, sho
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("File Browser", "Inspect indexed source files and their language metadata.", "📁"),
+    page_header("Repository File Browser", "Inspect indexed source files using the repository grid style.", "□"),
     unsafe_allow_html=True,
 )
 

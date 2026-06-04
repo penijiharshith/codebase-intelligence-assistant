@@ -12,7 +12,7 @@ from ui_helpers import backend_url, repo_names, select_repo, show_api_error
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Bug Finder", "Scan indexed code for correctness, reliability, and maintainability risks.", "🐛"),
+    page_header("Security & Bug Analysis Dashboard", "Scan indexed code for correctness, reliability, and maintainability risks.", "△"),
     unsafe_allow_html=True,
 )
 

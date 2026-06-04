@@ -16,7 +16,7 @@ from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_a
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Architecture Overview", "Visualize detected stack, flow, and key files.", "🏗️"),
+    page_header("3D Architecture Visualization", "Visualize detected stack, flow, and key files.", "◇"),
     unsafe_allow_html=True,
 )
 

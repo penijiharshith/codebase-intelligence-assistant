@@ -27,7 +27,7 @@ def risk_color(score: int) -> str:
 
 st.markdown(get_global_css(), unsafe_allow_html=True)
 st.markdown(
-    page_header("Repositories", "Manage indexed codebases and jump into analysis.", "📚"),
+    page_header("Repositories", "Manage indexed repositories, language filters, and analysis actions.", "▦"),
     unsafe_allow_html=True,
 )
 
@@ -108,25 +108,38 @@ for index, repo in enumerate(filtered_repos):
         safe_risk_label = html.escape(risk_label(score))
         st.markdown(
             f"""
-            <div class="cia-card cia-depth">
-                <div style="
-                    background:{THEME['gradient_primary']};
-                    border-radius:8px;
-                    color:white;
-                    margin:-0.25rem -0.25rem 0.9rem -0.25rem;
-                    padding:1rem;
-                ">
-                    <div style="font-size:0.78rem; opacity:0.82;">Repository</div>
-                    <h3 style="color:white; margin:0;">{safe_repo_name}</h3>
+            <div class="stitch-repo-card">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                    <div>
+                        <div style="
+                            align-items:center;
+                            background:rgba(34,211,238,0.10);
+                            border:1px solid rgba(34,211,238,0.24);
+                            border-radius:8px;
+                            color:{THEME['accent']};
+                            display:inline-flex;
+                            font-size:13px;
+                            height:30px;
+                            justify-content:center;
+                            margin-bottom:10px;
+                            width:30px;
+                        ">□</div>
+                        <h3 style="color:{THEME['text']};font-size:15px;margin:0 0 8px;">{safe_repo_name}</h3>
+                    </div>
+                    <span class="cia-badge" style="background:{THEME['success']}24;color:{THEME['success']};border:1px solid {THEME['success']}55;">Ready</span>
                 </div>
-                <div class="cia-stat-grid" style="grid-template-columns:repeat(3, 1fr);">
-                    <div><div class="cia-stat-label">Files</div><div class="cia-stat-value">{repo.get('total_files', 0)}</div></div>
-                    <div><div class="cia-stat-label">Chunks</div><div class="cia-stat-value">{repo.get('total_chunks', 0)}</div></div>
-                    <div><div class="cia-stat-label">Risk</div><div class="cia-stat-value">{score}</div></div>
+                <div style="margin:4px 0 12px;">
+                    <span class="cia-badge" style="background:{THEME['info']}22;color:{THEME['info']};border:1px solid {THEME['info']}44;">Indexed</span>
+                    <span class="cia-badge" style="background:{risk_color(score)}22;color:{risk_color(score)};border:1px solid {risk_color(score)}44;">{safe_risk_label}</span>
                 </div>
-                <span class="cia-badge" style="background:{THEME['success']}24; color:{THEME['success']}; border:1px solid {THEME['success']}55;">Indexed</span>
-                <span class="cia-badge" style="background:{risk_color(score)}22; color:{risk_color(score)}; border:1px solid {risk_color(score)}44;">{safe_risk_label}</span>
-                <p class="muted" style="margin:0.75rem 0 0 0;">Indexed: {safe_indexed_date}</p>
+                <div style="display:flex;gap:14px;color:{THEME['text_secondary']};font-size:12px;margin-top:12px;">
+                    <span>{repo.get('total_files', 0)} Files</span>
+                    <span>|</span>
+                    <span>{repo.get('total_chunks', 0)} Chunks</span>
+                    <span>|</span>
+                    <span>Risk {score}</span>
+                </div>
+                <p class="muted" style="font-size:11px;margin:10px 0 0;">Indexed: {safe_indexed_date}</p>
             </div>
             """,
             unsafe_allow_html=True,

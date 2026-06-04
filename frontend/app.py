@@ -25,24 +25,50 @@ default_backend_url = os.getenv("BACKEND_URL", "http://localhost:8000")
 if "backend_url" not in st.session_state:
     set_backend_url(default_backend_url)
 
+PAGE_DEFS = [
+    ("pages/1_home.py", "Home", "🏠"),
+    ("pages/2_repositories.py", "Repositories", "📚"),
+    ("pages/3_files.py", "File Browser", "📁"),
+    ("pages/4_chat.py", "Chat", "💬"),
+    ("pages/5_search.py", "Search", "🔍"),
+    ("pages/6_citations.py", "Citations", "✨"),
+    ("pages/7_architecture.py", "Architecture", "🏗️"),
+    ("pages/8_readme.py", "README", "📖"),
+    ("pages/9_bug_finder.py", "Bug Finder", "🐛"),
+    ("pages/10_security.py", "Security", "🔒"),
+    ("pages/11_setup_guide.py", "Setup Guide", "⚙️"),
+]
+pages = [
+    st.Page(page_path, title=page_title, icon=page_icon)
+    for page_path, page_title, page_icon in PAGE_DEFS
+]
+selected_page = st.navigation(pages, position="hidden")
+
 st.markdown(get_global_css(), unsafe_allow_html=True)
 backend_online = is_backend_online(st.session_state["backend_url"])
 
 with st.sidebar:
     st.markdown(
         """
-        <div style="padding:16px 4px 8px;">
-            <div style="
-                background: linear-gradient(135deg, #6366F1, #8B5CF6);
-                border-radius:12px;
-                padding:16px;
-                text-align:center;
-                margin-bottom:16px;
-                box-shadow:0 0 28px rgba(99,102,241,0.15);
-            ">
-                <div style="font-size:28px;margin-bottom:6px;">🔍</div>
-                <div style="font-size:16px;font-weight:700;color:white;">Codebase Intelligence</div>
-                <div style="font-size:11px;color:rgba(255,255,255,0.72);margin-top:2px;">AI-Powered Code Analysis</div>
+        <div style="padding:12px 4px 12px;">
+            <div style="align-items:center;display:flex;gap:10px;">
+                <div style="
+                    align-items:center;
+                    background:linear-gradient(135deg,#22D3EE,#7C3AED);
+                    border-radius:10px;
+                    box-shadow:0 0 24px rgba(34,211,238,0.18);
+                    color:white;
+                    display:flex;
+                    font-size:16px;
+                    font-weight:800;
+                    height:34px;
+                    justify-content:center;
+                    width:34px;
+                ">C</div>
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#F8FAFC;line-height:1.2;">Codebase</div>
+                    <div style="font-size:10px;color:#A7B4C8;line-height:1.2;">Intelligence Assistant</div>
+                </div>
             </div>
         </div>
         """,
@@ -55,13 +81,13 @@ with st.sidebar:
         f"""
         <div style="
             align-items:center;
-            background:#111118;
-            border:1px solid #2A2A35;
+            background:#0E1424;
+            border:1px solid #22304A;
             border-radius:8px;
             display:flex;
             gap:8px;
-            margin-bottom:16px;
-            padding:10px 14px;
+            margin:4px 4px 16px;
+            padding:8px 10px;
         ">
             <span style="
                 background:{dot_color};
@@ -71,7 +97,7 @@ with st.sidebar:
                 height:8px;
                 width:8px;
             "></span>
-            <span style="color:#94A3B8;font-size:13px;font-weight:500;">{status_text}</span>
+            <span style="color:#A7B4C8;font-size:12px;font-weight:600;">{status_text}</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -85,26 +111,14 @@ with st.sidebar:
             font-weight:600;
             letter-spacing:0;
             margin-bottom:8px;
-            padding:0 4px;
+            padding:0 8px;
             text-transform:uppercase;
         ">Navigation</div>
         """,
         unsafe_allow_html=True,
     )
 
-pages = [
-    st.Page("pages/1_home.py", title="Home", icon="🏠"),
-    st.Page("pages/2_repositories.py", title="Repositories", icon="📚"),
-    st.Page("pages/3_files.py", title="File Browser", icon="📁"),
-    st.Page("pages/4_chat.py", title="Chat", icon="💬"),
-    st.Page("pages/5_search.py", title="Search", icon="🔍"),
-    st.Page("pages/6_citations.py", title="Citations", icon="✨"),
-    st.Page("pages/7_architecture.py", title="Architecture", icon="🏗️"),
-    st.Page("pages/8_readme.py", title="README", icon="📖"),
-    st.Page("pages/9_bug_finder.py", title="Bug Finder", icon="🐛"),
-    st.Page("pages/10_security.py", title="Security", icon="🔒"),
-    st.Page("pages/11_setup_guide.py", title="Setup Guide", icon="⚙️"),
-]
+    for page_path, page_title, page_icon in PAGE_DEFS:
+        st.page_link(page_path, label=page_title, icon=page_icon)
 
-selected_page = st.navigation(pages)
 selected_page.run()
