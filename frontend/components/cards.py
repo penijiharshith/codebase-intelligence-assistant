@@ -2,7 +2,7 @@ import html
 
 import streamlit as st
 
-from custom_styles import current_theme
+from theme_config import THEME
 
 
 def render_card(
@@ -11,33 +11,30 @@ def render_card(
     icon: str = "",
     variant: str = "default",
 ) -> None:
-    theme = current_theme()
     safe_title = html.escape(title)
     safe_content = html.escape(content)
     safe_icon = html.escape(icon)
 
     if variant == "gradient":
-        background = (
-            f"linear-gradient(135deg, {theme['primary']} 0%, {theme['accent']} 100%)"
-        )
+        background = THEME["gradient_primary"]
         title_color = "white"
         content_color = "rgba(255, 255, 255, 0.88)"
         border = "transparent"
     elif variant == "highlight":
-        background = f"color-mix(in srgb, {theme['primary']} 14%, {theme['surface']})"
-        title_color = theme["text_primary"]
-        content_color = theme["text_secondary"]
-        border = theme["primary"]
+        background = THEME["primary_glow_sm"]
+        title_color = THEME["text"]
+        content_color = THEME["text_secondary"]
+        border = THEME["primary"]
     elif variant == "glass":
-        background = theme["glass"]
-        title_color = theme["text_primary"]
-        content_color = theme["text_secondary"]
-        border = theme["glass_border"]
+        background = "rgba(26, 26, 36, 0.76)"
+        title_color = THEME["text"]
+        content_color = THEME["text_secondary"]
+        border = THEME["border"]
     else:
-        background = theme["surface"]
-        title_color = theme["text_primary"]
-        content_color = theme["text_secondary"]
-        border = theme["border"]
+        background = THEME["surface"]
+        title_color = THEME["text"]
+        content_color = THEME["text_secondary"]
+        border = THEME["border"]
 
     icon_html = (
         f'<div style="font-size:1.85rem; min-width:2.2rem;">{safe_icon}</div>'
@@ -66,11 +63,10 @@ def render_card(
 
 
 def render_stat_card(label: str, value: str | int, icon: str = "", accent: str | None = None) -> None:
-    theme = current_theme()
     safe_label = html.escape(label)
     safe_value = html.escape(str(value))
     safe_icon = html.escape(icon)
-    accent_color = accent or theme["primary"]
+    accent_color = accent or THEME["primary"]
 
     st.markdown(
         f"""
@@ -91,8 +87,7 @@ def render_stat_card(label: str, value: str | int, icon: str = "", accent: str |
 
 
 def render_badge(label: str, color: str | None = None) -> None:
-    theme = current_theme()
-    badge_color = color or theme["primary"]
+    badge_color = color or THEME["primary"]
 
     st.markdown(
         (

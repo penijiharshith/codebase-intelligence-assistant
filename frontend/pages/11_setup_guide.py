@@ -11,10 +11,16 @@ from components.setup_display import (
     display_setup_step,
     display_troubleshooting,
 )
+from custom_styles import get_global_css, page_header, stat_card
+from theme_config import THEME
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 
 
-st.title("Setup Guide")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Setup Guide", "Generate onboarding instructions, environment notes, and run commands.", "⚙️"),
+    unsafe_allow_html=True,
+)
 
 
 def setup_guide_to_pdf_bytes(guide: dict) -> bytes:
@@ -111,10 +117,10 @@ def print_button() -> None:
         <button
             onclick="window.print()"
             style="
-                border: 1px solid #cbd5e1;
-                border-radius: 6px;
-                background: #f8fafc;
-                color: #0f172a;
+                border: 1px solid {THEME['border']};
+                border-radius: 8px;
+                background: {THEME['surface_elevated']};
+                color: {THEME['text']};
                 cursor: pointer;
                 font: 14px sans-serif;
                 padding: 7px 12px;
@@ -169,9 +175,15 @@ st.caption(
     f"Cache: {guide.get('cache_status', 'unknown')}"
 )
 meta_col1, meta_col2, meta_col3 = st.columns(3)
-meta_col1.metric("Estimated time", guide.get("total_estimated_time", "unknown"))
+meta_col1.markdown(
+    stat_card("Estimated time", guide.get("total_estimated_time", "unknown"), "Time"),
+    unsafe_allow_html=True,
+)
 meta_col2.markdown(difficulty_badge(guide.get("difficulty", "beginner")), unsafe_allow_html=True)
-meta_col3.metric("Checklist items", len(flatten_checklist(sections)))
+meta_col3.markdown(
+    stat_card("Checklist items", str(len(flatten_checklist(sections))), "List"),
+    unsafe_allow_html=True,
+)
 
 action_col1, action_col2, action_col3 = st.columns(3)
 

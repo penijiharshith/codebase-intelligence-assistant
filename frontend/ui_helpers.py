@@ -4,23 +4,8 @@ import json
 import streamlit as st
 
 import api_client
+from theme_config import LANG_COLORS, THEME
 
-
-LANGUAGE_COLORS = {
-    "python": "#bfdbfe",
-    "javascript": "#fde68a",
-    "javascriptreact": "#fde68a",
-    "typescript": "#bae6fd",
-    "typescriptreact": "#bae6fd",
-    "java": "#fecaca",
-    "markdown": "#d9f99d",
-    "json": "#e9d5ff",
-    "yaml": "#fed7aa",
-    "toml": "#ddd6fe",
-    "sql": "#bbf7d0",
-    "html": "#fecdd3",
-    "css": "#c7d2fe",
-}
 
 LANGUAGE_ICONS = {
     "python": "🐍",
@@ -36,6 +21,7 @@ LANGUAGE_ICONS = {
     "sql": "SQL",
     "html": "HTML",
     "css": "CSS",
+    "php": "PHP",
 }
 
 
@@ -70,11 +56,12 @@ def is_backend_online(base_url: str) -> bool:
 
 
 def language_badge(language: str) -> str:
-    color = LANGUAGE_COLORS.get(language.lower(), "#e2e8f0")
+    color = LANG_COLORS.get(language.lower(), LANG_COLORS["default"])
     safe_language = html.escape(language or "text")
 
     return (
-        f'<span class="language-badge" style="background:{color};">'
+        f'<span class="language-badge" style="background:{color}24;'
+        f'border:1px solid {color}55;color:{color};">'
         f"{safe_language}</span>"
     )
 
@@ -91,13 +78,13 @@ def copy_button(label: str, text: str, key: str, height: int = 42) -> None:
         <button
             title="Copy to clipboard"
             style="
-                border: 1px solid #cbd5e1;
-                border-radius: 6px;
-                background: #f8fafc;
-                color: #0f172a;
+                border: 1px solid {THEME['border']};
+                border-radius: 8px;
+                background: {THEME['surface_elevated']};
+                color: {THEME['text']};
                 cursor: pointer;
                 font: 14px sans-serif;
-                padding: 7px 12px;
+                padding: 8px 12px;
             "
             onclick='navigator.clipboard.writeText({json.dumps(text)})'
             data-key="{html.escape(key)}"

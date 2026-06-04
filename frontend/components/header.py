@@ -2,14 +2,12 @@ import html
 
 import streamlit as st
 
-from custom_styles import current_theme, get_active_theme_name
+from theme_config import THEME
 
 
 def render_header(backend_online: bool) -> None:
-    theme = current_theme()
-    status_color = theme["success"] if backend_online else theme["danger"]
+    status_color = THEME["success"] if backend_online else THEME["danger"]
     status_label = "Online" if backend_online else "Offline"
-    theme_label = "Dark" if get_active_theme_name() == "dark" else "Light"
 
     st.markdown(
         f"""
@@ -30,7 +28,7 @@ def render_header(backend_online: bool) -> None:
                     padding:0.75rem 0.9rem;
                     text-align:center;
                 ">
-                    <div style="font-size:0.72rem; opacity:0.76;">Backend</div>
+                <div style="font-size:0.72rem; opacity:0.76;">Backend</div>
                     <div style="align-items:center; display:flex; gap:0.42rem; justify-content:center; margin-top:0.2rem;">
                         <span class="cia-pulse" style="
                             background:{status_color};
@@ -41,17 +39,6 @@ def render_header(backend_online: bool) -> None:
                         "></span>
                         <strong>{html.escape(status_label)}</strong>
                     </div>
-                </div>
-                <div style="
-                    background:rgba(255,255,255,0.14);
-                    border:1px solid rgba(255,255,255,0.22);
-                    border-radius:8px;
-                    min-width:104px;
-                    padding:0.75rem 0.9rem;
-                    text-align:center;
-                ">
-                    <div style="font-size:0.72rem; opacity:0.76;">Theme</div>
-                    <strong>{html.escape(theme_label)}</strong>
                 </div>
             </div>
         </div>

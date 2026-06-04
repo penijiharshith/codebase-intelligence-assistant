@@ -10,10 +10,15 @@ from components.architecture_display import (
     display_tech_stack,
 )
 from components.cards import render_empty_state
+from custom_styles import get_global_css, page_header
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 
 
-st.title("Architecture Overview")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Architecture Overview", "Visualize detected stack, flow, and key files.", "🏗️"),
+    unsafe_allow_html=True,
+)
 
 PATTERN_RESOURCES = {
     "client-server": "https://developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/Client-Server_overview",

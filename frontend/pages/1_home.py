@@ -2,10 +2,54 @@ import streamlit as st
 
 import api_client
 from components.cards import render_card, render_stat_card
+from custom_styles import get_global_css, page_header
 from ui_helpers import backend_url, show_api_error
 
 
-st.subheader("Import and index a repository")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    f"""
+    <div class="fade-in" style="
+        background:linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        border-radius:16px;
+        margin-bottom:32px;
+        overflow:hidden;
+        padding:48px 40px;
+        position:relative;
+    ">
+        <div style="
+            background:rgba(255,255,255,0.05);
+            border-radius:50%;
+            height:200px;
+            position:absolute;
+            right:-50px;
+            top:-50px;
+            width:200px;
+        "></div>
+        <h1 style="
+            color:white;
+            font-size:40px;
+            font-weight:800;
+            letter-spacing:0;
+            margin:0 0 12px;
+            position:relative;
+        ">Codebase Intelligence</h1>
+        <p style="
+            color:rgba(255,255,255,0.82);
+            font-size:18px;
+            line-height:1.6;
+            margin:0;
+            max-width:560px;
+            position:relative;
+        ">Understand any GitHub repository instantly. Ask questions, search semantically, and get answers with exact file citations.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.markdown(
+    page_header("Import Repository", "Paste a public GitHub URL to get started.", "📥"),
+    unsafe_allow_html=True,
+)
 
 intro_col, signal_col = st.columns([2, 1])
 

@@ -3,12 +3,13 @@ import html
 import streamlit as st
 
 from ui_helpers import copy_button
+from theme_config import SEVERITY_COLORS, THEME
 
 
 DIFFICULTY_COLORS = {
-    "beginner": "#bbf7d0",
-    "intermediate": "#fef08a",
-    "advanced": "#fecaca",
+    "beginner": SEVERITY_COLORS["low"],
+    "intermediate": SEVERITY_COLORS["medium"],
+    "advanced": SEVERITY_COLORS["critical"],
 }
 
 
@@ -120,7 +121,8 @@ def difficulty_badge(difficulty: str) -> str:
     label = html.escape(normalized.title())
 
     return (
-        f'<span style="background:{color};color:#0f172a;border-radius:6px;'
+        f'<span style="background:{color}24;border:1px solid {color}55;'
+        f'color:{color};border-radius:20px;'
         "display:inline-block;font-size:0.8rem;font-weight:700;"
         f'padding:0.18rem 0.5rem;">{label}</span>'
     )

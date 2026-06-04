@@ -6,11 +6,16 @@ import api_client
 from components.cards import render_empty_state, render_progress_bar, render_stat_card
 from components.citations import add_citations, display_citation_card
 from components.code_display import render_code_snippet
+from custom_styles import get_global_css, page_header, source_card
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 from utils.citation_formatter import format_citation_apa, format_citation_mla
 
 
-st.title("Search")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Search", "Find relevant code chunks by meaning, not only keywords.", "🔍"),
+    unsafe_allow_html=True,
+)
 
 if "search_history" not in st.session_state:
     st.session_state["search_history"] = []
@@ -107,24 +112,25 @@ for result in results:
             label=f"Similarity {result['similarity']}",
         )
 
-        preview = "\n".join(
-            f"{result['start_line'] + line_index}: {line}"
-            for line_index, line in enumerate(result["content"].splitlines()[:22])
-        )
-        render_code_snippet(
-            preview,
-            language=result["language"],
-            file_path=result["file_path"],
-            lines=f"{result['start_line']}-{result['end_line']}",
+        st.markdown(
+            source_card(
+                file_path=result["file_path"],
+                start_line=result["start_line"],
+                end_line=result["end_line"],
+                language=result["language"],
+                similarity=float(result["similarity"]),
+                content=result["content"],
+            ),
+            unsafe_allow_html=True,
         )
 
         copy_code_html = f"""
             <button
                 style="
-                    border: 1px solid #cbd5e1;
+                    border: 1px solid #2A2A35;
                     border-radius: 8px;
-                    background: #f8fafc;
-                    color: #0f172a;
+                    background: #1A1A24;
+                    color: #F1F5F9;
                     cursor: pointer;
                     font: 14px sans-serif;
                     padding: 8px 12px;

@@ -12,6 +12,7 @@ from components.citations import (
     format_sources_text,
     remove_citation,
 )
+from custom_styles import get_global_css, page_header, stat_card
 from ui_helpers import backend_url, copy_button, show_api_error
 
 
@@ -35,7 +36,11 @@ def _citations_to_csv(items: list[dict]) -> str:
     return output.getvalue()
 
 
-st.title("Citations")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Citations", "Track, export, and revisit code evidence from this session.", "✨"),
+    unsafe_allow_html=True,
+)
 ensure_citations_state()
 
 citations = st.session_state["citations"]
@@ -54,9 +59,9 @@ repo_names = sorted(
 repo_name = repo_names[0]
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Saved citations", len(citations))
-col2.metric("Files cited", len(file_counts))
-col3.metric("Most cited", file_counts.most_common(1)[0][0])
+col1.markdown(stat_card("Saved citations", str(len(citations)), "✨"), unsafe_allow_html=True)
+col2.markdown(stat_card("Files cited", str(len(file_counts)), "📄"), unsafe_allow_html=True)
+col3.markdown(stat_card("Most cited", file_counts.most_common(1)[0][0], "Top"), unsafe_allow_html=True)
 
 copy_button(
     "Copy all citations",

@@ -4,13 +4,14 @@ import html
 import streamlit as st
 
 from ui_helpers import copy_button
+from theme_config import SEVERITY_COLORS, THEME
 
 
 SEVERITY_STYLES = {
-    "critical": {"label": "Critical", "color": "#fecaca", "text": "#7f1d1d"},
-    "high": {"label": "High", "color": "#fed7aa", "text": "#7c2d12"},
-    "medium": {"label": "Medium", "color": "#fef08a", "text": "#713f12"},
-    "low": {"label": "Low", "color": "#bbf7d0", "text": "#14532d"},
+    "critical": {"label": "Critical", "color": SEVERITY_COLORS["critical"]},
+    "high": {"label": "High", "color": SEVERITY_COLORS["high"]},
+    "medium": {"label": "Medium", "color": SEVERITY_COLORS["medium"]},
+    "low": {"label": "Low", "color": SEVERITY_COLORS["low"]},
 }
 
 CATEGORY_LABELS = {
@@ -119,8 +120,7 @@ def severity_badge(severity: str) -> str:
 
     return _badge(
         label=style["label"],
-        background=style["color"],
-        color=style["text"],
+        color=style["color"],
     )
 
 
@@ -135,18 +135,17 @@ def category_tag(category: str) -> str:
 
     return _badge(
         label=f"{icon} {label}",
-        background="#e2e8f0",
-        color="#0f172a",
+        color=THEME["primary"],
     )
 
 
-def _badge(label: str, background: str, color: str) -> str:
+def _badge(label: str, color: str) -> str:
     safe_label = html.escape(label)
 
     return (
         f'<span title="{safe_label}" '
-        f'style="background:{background};color:{color};'
-        "border-radius:6px;display:inline-block;font-size:0.78rem;"
+        f'style="background:{color}24;border:1px solid {color}55;color:{color};'
+        "border-radius:20px;display:inline-block;font-size:0.78rem;"
         "font-weight:700;margin-right:0.35rem;padding:0.18rem 0.5rem;"
         f'">{safe_label}</span>'
     )

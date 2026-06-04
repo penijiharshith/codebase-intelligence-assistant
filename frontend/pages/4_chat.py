@@ -10,10 +10,15 @@ from components.citations import (
     format_sources_text,
 )
 from components.code_display import render_code_snippet
+from custom_styles import chat_bubble_user, get_global_css, page_header
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 
 
 def render_message_bubble(text: str, is_user: bool, timestamp: str | None = None) -> None:
+    if is_user:
+        st.markdown(chat_bubble_user(text), unsafe_allow_html=True)
+        return
+
     role = "user" if is_user else "assistant"
     safe_text = html.escape(text).replace("\n", "<br>")
     safe_timestamp = html.escape(timestamp or "")
@@ -47,7 +52,11 @@ def render_source_preview(source: dict) -> None:
     )
 
 
-st.title("Chat")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Chat", "Ask repository-aware questions and get cited answers.", "💬"),
+    unsafe_allow_html=True,
+)
 
 if "chat_history" not in st.session_state:
     st.session_state["chat_history"] = []

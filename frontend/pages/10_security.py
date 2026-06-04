@@ -8,10 +8,15 @@ from components.security_display import (
     display_security_summary,
     display_vulnerability_card,
 )
+from custom_styles import get_global_css, page_header
 from ui_helpers import backend_url, repo_names, select_repo, show_api_error
 
 
-st.title("Security Scanner")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Security Scanner", "Review indexed code for security vulnerabilities and risky patterns.", "🔒"),
+    unsafe_allow_html=True,
+)
 
 SCAN_OPTIONS = {
     "All Scans": "all_scans",

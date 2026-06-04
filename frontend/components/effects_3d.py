@@ -2,7 +2,7 @@ import html
 
 import streamlit as st
 
-from custom_styles import current_theme
+from theme_config import THEME
 
 
 def add_3d_background() -> None:
@@ -29,12 +29,10 @@ def add_3d_background() -> None:
 
 
 def render_floating_card(title: str, label: str) -> None:
-    theme = current_theme()
-
     st.markdown(
         f"""
         <div class="cia-card cia-floating" style="text-align:center;">
-            <div style="color:{theme['primary']}; font-size:1.5rem; font-weight:800;">
+            <div style="color:{THEME['primary']}; font-size:1.5rem; font-weight:800;">
                 {html.escape(label)}
             </div>
             <h4 style="margin:0.25rem 0 0 0;">{html.escape(title)}</h4>
@@ -45,15 +43,13 @@ def render_floating_card(title: str, label: str) -> None:
 
 
 def render_glowing_title(text: str) -> None:
-    theme = current_theme()
-
     st.markdown(
         f"""
         <h1 style="
-            color:{theme['primary']};
+            color:{THEME['primary']};
             font-size:clamp(2rem, 4vw, 3rem);
             margin:0;
-            text-shadow:0 0 24px {theme['primary']}33;
+            text-shadow:0 0 24px {THEME['primary_glow']};
         ">{html.escape(text)}</h1>
         """,
         unsafe_allow_html=True,

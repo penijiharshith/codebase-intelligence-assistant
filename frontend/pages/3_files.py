@@ -1,10 +1,15 @@
 import streamlit as st
 
 import api_client
+from custom_styles import get_global_css, page_header, stat_card
 from ui_helpers import backend_url, language_badge, repo_names, select_repo, show_api_error
 
 
-st.title("File Browser")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("File Browser", "Inspect indexed source files and their language metadata.", "📁"),
+    unsafe_allow_html=True,
+)
 
 try:
     repos_payload = api_client.list_repos(backend_url())
@@ -39,8 +44,11 @@ if filter_text.strip():
     files = [file for file in files if needle in file["file_path"].lower()]
 
 left, right = st.columns(2)
-left.metric("Files", len(files))
-right.metric("Skipped", files_payload.get("skipped_files", 0))
+left.markdown(stat_card("Files", str(len(files)), "📄"), unsafe_allow_html=True)
+right.markdown(
+    stat_card("Skipped", str(files_payload.get("skipped_files", 0)), "⏭"),
+    unsafe_allow_html=True,
+)
 
 citations = st.session_state.get("citations", [])
 cited_counts = {}

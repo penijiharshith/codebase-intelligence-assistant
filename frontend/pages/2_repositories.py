@@ -4,7 +4,8 @@ import streamlit as st
 
 import api_client
 from components.cards import render_empty_state, render_stat_card
-from custom_styles import current_theme
+from custom_styles import get_global_css, page_header
+from theme_config import THEME
 from ui_helpers import backend_url, show_api_error
 
 
@@ -17,15 +18,18 @@ def risk_label(score: int) -> str:
 
 
 def risk_color(score: int) -> str:
-    theme = current_theme()
     if score >= 70:
-        return theme["danger"]
+        return THEME["danger"]
     if score >= 35:
-        return theme["warning"]
-    return theme["success"]
+        return THEME["warning"]
+    return THEME["success"]
 
 
-st.title("Repositories")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Repositories", "Manage indexed codebases and jump into analysis.", "📚"),
+    unsafe_allow_html=True,
+)
 
 try:
     repos_payload = api_client.list_repos(backend_url())
@@ -95,7 +99,6 @@ if not filtered_repos:
 columns = st.columns(3)
 
 for index, repo in enumerate(filtered_repos):
-    theme = current_theme()
     score = int(repo.get("risk_score", 0))
     column = columns[index % 3]
 
@@ -107,7 +110,7 @@ for index, repo in enumerate(filtered_repos):
             f"""
             <div class="cia-card cia-depth">
                 <div style="
-                    background:linear-gradient(135deg, {theme['primary']} 0%, {theme['accent']} 100%);
+                    background:{THEME['gradient_primary']};
                     border-radius:8px;
                     color:white;
                     margin:-0.25rem -0.25rem 0.9rem -0.25rem;
@@ -121,7 +124,7 @@ for index, repo in enumerate(filtered_repos):
                     <div><div class="cia-stat-label">Chunks</div><div class="cia-stat-value">{repo.get('total_chunks', 0)}</div></div>
                     <div><div class="cia-stat-label">Risk</div><div class="cia-stat-value">{score}</div></div>
                 </div>
-                <span class="cia-badge" style="background:{theme['success']}22; color:{theme['success']}; border:1px solid {theme['success']}44;">Indexed</span>
+                <span class="cia-badge" style="background:{THEME['success']}24; color:{THEME['success']}; border:1px solid {THEME['success']}55;">Indexed</span>
                 <span class="cia-badge" style="background:{risk_color(score)}22; color:{risk_color(score)}; border:1px solid {risk_color(score)}44;">{safe_risk_label}</span>
                 <p class="muted" style="margin:0.75rem 0 0 0;">Indexed: {safe_indexed_date}</p>
             </div>

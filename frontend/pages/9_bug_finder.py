@@ -6,10 +6,15 @@ import streamlit as st
 
 import api_client
 from components.bug_display import display_bug_card, display_bug_summary
+from custom_styles import get_global_css, page_header
 from ui_helpers import backend_url, repo_names, select_repo, show_api_error
 
 
-st.title("Bug Finder")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("Bug Finder", "Scan indexed code for correctness, reliability, and maintainability risks.", "🐛"),
+    unsafe_allow_html=True,
+)
 
 FOCUS_OPTIONS = {
     "All Areas": "all_areas",

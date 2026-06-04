@@ -3,10 +3,16 @@ import html
 import streamlit as st
 
 import api_client
+from custom_styles import get_global_css, page_header, stat_card
+from theme_config import THEME as T
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 
 
-st.title("README Generator")
+st.markdown(get_global_css(), unsafe_allow_html=True)
+st.markdown(
+    page_header("README Generator", "Create polished project documentation from indexed code.", "📖"),
+    unsafe_allow_html=True,
+)
 
 TEMPLATE_OPTIONS = {
     "Comprehensive": "comprehensive",
@@ -83,7 +89,7 @@ def markdown_to_basic_html(markdown_text: str) -> str:
             "<head>",
             '<meta charset="utf-8">',
             "<title>Generated README</title>",
-            "<style>body{font-family:Arial,sans-serif;line-height:1.6;max-width:920px;margin:40px auto;padding:0 20px;color:#172033}pre{background:#f6f8fa;padding:16px;overflow:auto;border-radius:6px}code{font-family:SFMono-Regular,Consolas,monospace}</style>",
+            f"<style>body{{font-family:Arial,sans-serif;line-height:1.6;max-width:920px;margin:40px auto;padding:0 20px;background:{T['bg']};color:{T['text']}}}pre{{background:{T['surface_elevated']};padding:16px;overflow:auto;border-radius:6px}}code{{font-family:SFMono-Regular,Consolas,monospace}}</style>",
             "</head>",
             "<body>",
             *body_lines,
@@ -175,9 +181,9 @@ readme_content = result["readme_content"]
 html_content = markdown_to_basic_html(readme_content)
 
 meta_col1, meta_col2, meta_col3 = st.columns(3)
-meta_col1.metric("Template", selected_template_label)
-meta_col2.metric("Sections", len(result.get("sections", [])))
-meta_col3.metric("Cache", result.get("cache_status", "unknown"))
+meta_col1.markdown(stat_card("Template", selected_template_label, "Template"), unsafe_allow_html=True)
+meta_col2.markdown(stat_card("Sections", str(len(result.get("sections", []))), "Sections"), unsafe_allow_html=True)
+meta_col3.markdown(stat_card("Cache", result.get("cache_status", "unknown"), "Cache"), unsafe_allow_html=True)
 st.caption(f"Generated at: {result['generated_at']}")
 
 action_col1, action_col2, action_col3 = st.columns(3)
