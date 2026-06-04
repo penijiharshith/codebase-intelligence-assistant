@@ -4,7 +4,10 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from ui_helpers import render_backend_health, set_backend_url
+from components.effects_3d import add_3d_background
+from components.header import render_header
+from custom_styles import get_theme_css
+from ui_helpers import is_backend_online, render_backend_health, set_backend_url
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent
@@ -18,40 +21,37 @@ st.set_page_config(
     layout="wide",
 )
 
-st.markdown(
-    """
-    <style>
-        .language-badge {
-            border-radius: 6px;
-            color: #0f172a;
-            display: inline-block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            margin: 0 0 0.25rem 0;
-            padding: 0.15rem 0.45rem;
-        }
-        .repo-card {
-            border: 1px solid #d9dee7;
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        .muted {
-            color: #64748b;
-            font-size: 0.9rem;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 default_backend_url = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 if "backend_url" not in st.session_state:
     set_backend_url(default_backend_url)
 
+if "theme" not in st.session_state:
+    st.session_state["theme"] = "light"
+
+st.markdown(get_theme_css(st.session_state["theme"]), unsafe_allow_html=True)
+add_3d_background()
+backend_online = is_backend_online(st.session_state["backend_url"])
+
 with st.sidebar:
     st.title("Codebase AI")
     render_backend_health(st.session_state["backend_url"])
+
+    st.divider()
+    st.caption("Display")
+    theme_col1, theme_col2 = st.columns(2)
+
+    with theme_col1:
+        if st.button("Light", use_container_width=True):
+            st.session_state["theme"] = "light"
+            st.rerun()
+
+    with theme_col2:
+        if st.button("Dark", use_container_width=True):
+            st.session_state["theme"] = "dark"
+            st.rerun()
+
+render_header(backend_online)
 
 pages = [
     st.Page("pages/1_home.py", title="Home"),

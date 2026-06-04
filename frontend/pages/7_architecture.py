@@ -4,10 +4,12 @@ import api_client
 from components.architecture_display import (
     architecture_to_markdown,
     architecture_to_pdf_bytes,
+    display_architecture_diagram,
     display_architecture_section,
     display_data_flow_diagram,
     display_tech_stack,
 )
+from components.cards import render_empty_state
 from ui_helpers import backend_url, copy_button, repo_names, select_repo, show_api_error
 
 
@@ -53,7 +55,10 @@ if st.button("Generate Architecture Summary", type="primary"):
 summary = st.session_state["architecture_summaries"].get(repo_name)
 
 if not summary:
-    st.info("Generate a summary to inspect the architecture.")
+    render_empty_state(
+        "No architecture summary yet",
+        "Generate a summary to inspect the stack, data flow, key files, and design patterns.",
+    )
     st.stop()
 
 st.caption(f"Generated at: {summary['generated_at']}")
@@ -63,6 +68,7 @@ display_tech_stack(
     summary["database"],
     summary["auth"],
 )
+display_architecture_diagram(summary)
 
 markdown_summary = architecture_to_markdown(summary)
 

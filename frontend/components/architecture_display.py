@@ -1,11 +1,17 @@
+import html
+
 import streamlit as st
+
+from components.cards import render_card, render_stat_card
 
 
 def display_architecture_section(title: str, content: str, icon: str) -> None:
     """Display one architecture section in a consistent card."""
-    with st.container(border=True):
-        st.subheader(f"{icon} {title}")
-        st.write(content or "No clear signal was detected for this section.")
+    render_card(
+        title=f"{icon} {title}",
+        content=content or "No clear signal was detected for this section.",
+        variant="default",
+    )
 
 
 def display_tech_stack(
@@ -16,17 +22,70 @@ def display_tech_stack(
 ) -> None:
     """Display the detected technology stack as compact metrics."""
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Frontend", frontend.get("framework") or "Unknown")
-    col2.metric("Backend", backend.get("framework") or "Unknown")
-    col3.metric("Database", database.get("type") or "Unknown")
-    col4.metric("Auth", auth.get("method") or "Unknown")
+    with col1:
+        render_stat_card("Frontend", frontend.get("framework") or "Unknown", icon="UI")
+    with col2:
+        render_stat_card("Backend", backend.get("framework") or "Unknown", icon="API")
+    with col3:
+        render_stat_card("Database", database.get("type") or "Unknown", icon="DB")
+    with col4:
+        render_stat_card("Auth", auth.get("method") or "Unknown", icon="Auth")
 
 
 def display_data_flow_diagram(description: str) -> None:
     """Display a lightweight visual placeholder for data flow."""
-    st.markdown("**Data Flow Diagram**")
-    st.code("User Interface -> API Layer -> Business Logic -> Data Storage")
+    st.markdown(
+        """
+        <div class="cia-flow">
+            <div class="cia-flow-node cia-depth">
+                <strong>User Interface</strong>
+                <span>Collects user actions</span>
+            </div>
+            <div class="cia-flow-node cia-depth">
+                <strong>Application Logic</strong>
+                <span>Validates and routes requests</span>
+            </div>
+            <div class="cia-flow-node cia-depth">
+                <strong>Data Storage</strong>
+                <span>Reads and writes persistent data</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.write(description)
+
+
+def display_architecture_diagram(summary: dict) -> None:
+    """Render a compact architecture flow using detected technologies."""
+    frontend = html.escape(summary["frontend"].get("framework") or "Unknown")
+    backend = html.escape(summary["backend"].get("framework") or "Unknown")
+    database = html.escape(summary["database"].get("type") or "Unknown")
+    auth = html.escape(summary["auth"].get("method") or "Unknown")
+
+    st.markdown(
+        f"""
+        <div class="cia-flow">
+            <div class="cia-flow-node cia-depth">
+                <strong>{frontend}</strong>
+                <span>Frontend</span>
+            </div>
+            <div class="cia-flow-node cia-depth">
+                <strong>{backend}</strong>
+                <span>Backend</span>
+            </div>
+            <div class="cia-flow-node cia-depth">
+                <strong>{database}</strong>
+                <span>Database</span>
+            </div>
+            <div class="cia-flow-node cia-depth">
+                <strong>{auth}</strong>
+                <span>Authentication</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def architecture_to_markdown(summary: dict) -> str:

@@ -53,13 +53,20 @@ def backend_url() -> str:
 
 
 def render_backend_health(base_url: str) -> None:
-    try:
-        api_client.health_check(base_url)
-    except api_client.APIError:
+    if not is_backend_online(base_url):
         st.warning("Backend offline")
         return
 
     st.success("Backend online")
+
+
+def is_backend_online(base_url: str) -> bool:
+    try:
+        api_client.health_check(base_url)
+    except api_client.APIError:
+        return False
+
+    return True
 
 
 def language_badge(language: str) -> str:

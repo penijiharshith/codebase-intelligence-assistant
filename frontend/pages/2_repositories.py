@@ -1,7 +1,28 @@
+import html
+
 import streamlit as st
 
 import api_client
+from components.cards import render_empty_state, render_stat_card
+from custom_styles import current_theme
 from ui_helpers import backend_url, show_api_error
+
+
+def risk_label(score: int) -> str:
+    if score >= 70:
+        return "High risk"
+    if score >= 35:
+        return "Medium risk"
+    return "Low risk"
+
+
+def risk_color(score: int) -> str:
+    theme = current_theme()
+    if score >= 70:
+        return theme["danger"]
+    if score >= 35:
+        return theme["warning"]
+    return theme["success"]
 
 
 st.title("Repositories")
@@ -15,53 +36,114 @@ except api_client.APIError as error:
 repos = repos_payload.get("repos", [])
 
 if not repos:
-    st.info("No repositories imported yet.")
+    render_empty_state(
+        "No repositories yet",
+        "Import a GitHub repository from Home to unlock chat, search, architecture, and documentation workflows.",
+    )
     st.stop()
 
-st.metric("Indexed repositories", repos_payload.get("total_repos", len(repos)))
+total_files = sum(repo.get("total_files", 0) for repo in repos)
+total_chunks = sum(repo.get("total_chunks", 0) for repo in repos)
+total_findings = sum(
+    repo.get("bug_count", 0) + repo.get("vulnerability_count", 0)
+    for repo in repos
+)
 
-for repo in repos:
-    with st.container(border=True):
-        left, middle, right, actions = st.columns([3, 1, 1, 2])
+metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
+with metric_col1:
+    render_stat_card("Repositories", repos_payload.get("total_repos", len(repos)), icon="Repos")
+with metric_col2:
+    render_stat_card("Files", total_files, icon="Files")
+with metric_col3:
+    render_stat_card("Chunks", total_chunks, icon="Chunks")
+with metric_col4:
+    render_stat_card("Findings", total_findings, icon="Checks")
 
-        if left.button(repo["repo_name"], key=f"open-{repo['repo_name']}"):
+filter_col, sort_col, risk_col = st.columns([2, 1, 1])
+search_text = filter_col.text_input("Search repositories", placeholder="Filter by name")
+sort_by = sort_col.selectbox("Sort by", ["Name", "Files", "Chunks", "Indexed date"])
+risk_filter = risk_col.selectbox("Risk", ["All", "Low risk", "Medium risk", "High risk"])
+
+filtered_repos = repos
+
+if search_text.strip():
+    needle = search_text.strip().lower()
+    filtered_repos = [
+        repo for repo in filtered_repos if needle in repo["repo_name"].lower()
+    ]
+
+if risk_filter != "All":
+    filtered_repos = [
+        repo
+        for repo in filtered_repos
+        if risk_label(int(repo.get("risk_score", 0))) == risk_filter
+    ]
+
+if sort_by == "Files":
+    filtered_repos = sorted(filtered_repos, key=lambda repo: repo.get("total_files", 0), reverse=True)
+elif sort_by == "Chunks":
+    filtered_repos = sorted(filtered_repos, key=lambda repo: repo.get("total_chunks", 0), reverse=True)
+elif sort_by == "Indexed date":
+    filtered_repos = sorted(filtered_repos, key=lambda repo: repo.get("indexed_date") or "", reverse=True)
+else:
+    filtered_repos = sorted(filtered_repos, key=lambda repo: repo["repo_name"].lower())
+
+if not filtered_repos:
+    render_empty_state("No matches", "Try a different repository name or risk filter.")
+    st.stop()
+
+columns = st.columns(3)
+
+for index, repo in enumerate(filtered_repos):
+    theme = current_theme()
+    score = int(repo.get("risk_score", 0))
+    column = columns[index % 3]
+
+    with column:
+        safe_repo_name = html.escape(repo["repo_name"])
+        safe_indexed_date = html.escape(repo.get("indexed_date") or "not indexed")
+        safe_risk_label = html.escape(risk_label(score))
+        st.markdown(
+            f"""
+            <div class="cia-card cia-depth">
+                <div style="
+                    background:linear-gradient(135deg, {theme['primary']} 0%, {theme['accent']} 100%);
+                    border-radius:8px;
+                    color:white;
+                    margin:-0.25rem -0.25rem 0.9rem -0.25rem;
+                    padding:1rem;
+                ">
+                    <div style="font-size:0.78rem; opacity:0.82;">Repository</div>
+                    <h3 style="color:white; margin:0;">{safe_repo_name}</h3>
+                </div>
+                <div class="cia-stat-grid" style="grid-template-columns:repeat(3, 1fr);">
+                    <div><div class="cia-stat-label">Files</div><div class="cia-stat-value">{repo.get('total_files', 0)}</div></div>
+                    <div><div class="cia-stat-label">Chunks</div><div class="cia-stat-value">{repo.get('total_chunks', 0)}</div></div>
+                    <div><div class="cia-stat-label">Risk</div><div class="cia-stat-value">{score}</div></div>
+                </div>
+                <span class="cia-badge" style="background:{theme['success']}22; color:{theme['success']}; border:1px solid {theme['success']}44;">Indexed</span>
+                <span class="cia-badge" style="background:{risk_color(score)}22; color:{risk_color(score)}; border:1px solid {risk_color(score)}44;">{safe_risk_label}</span>
+                <p class="muted" style="margin:0.75rem 0 0 0;">Indexed: {safe_indexed_date}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        action_col1, action_col2 = st.columns(2)
+        if action_col1.button("Chat", key=f"chat-{repo['repo_name']}", use_container_width=True):
             st.session_state["selected_repo"] = repo["repo_name"]
             st.switch_page("pages/4_chat.py")
 
-        middle.metric("Files", repo.get("total_files", 0))
-        right.metric("Chunks", repo.get("total_chunks", 0))
+        if action_col2.button("Files", key=f"files-{repo['repo_name']}", use_container_width=True):
+            st.session_state["selected_repo"] = repo["repo_name"]
+            st.switch_page("pages/3_files.py")
 
-        indexed_date = repo.get("indexed_date") or "not indexed"
-        actions.caption(f"Indexed: {indexed_date}")
+        utility_col1, utility_col2 = st.columns(2)
+        if utility_col1.button("Analyze", key=f"analyze-{repo['repo_name']}", use_container_width=True):
+            st.session_state["selected_repo"] = repo["repo_name"]
+            st.switch_page("pages/7_architecture.py")
 
-        if repo.get("readme_available"):
-            actions.success("README available")
-
-        if repo.get("setup_guide_available"):
-            actions.success("Setup guide available")
-
-        bug_count = repo.get("bug_count", 0)
-        critical_bug_count = repo.get("critical_bug_count", 0)
-
-        if critical_bug_count:
-            actions.error(f"{critical_bug_count} critical bug(s)")
-        elif bug_count:
-            actions.warning(f"{bug_count} bug(s) detected")
-
-        vulnerability_count = repo.get("vulnerability_count", 0)
-        critical_vulnerability_count = repo.get("critical_vulnerability_count", 0)
-        risk_score = repo.get("risk_score", 0)
-
-        if critical_vulnerability_count:
-            actions.error(
-                f"{critical_vulnerability_count} critical security finding(s)"
-            )
-        elif vulnerability_count:
-            actions.warning(
-                f"{vulnerability_count} security finding(s) · risk {risk_score}/100"
-            )
-
-        if actions.button("Delete", key=f"delete-{repo['repo_name']}"):
+        if utility_col2.button("Delete", key=f"delete-{repo['repo_name']}", use_container_width=True):
             try:
                 api_client.delete_repo(backend_url(), repo["repo_name"])
                 st.success(f"Deleted {repo['repo_name']}")
