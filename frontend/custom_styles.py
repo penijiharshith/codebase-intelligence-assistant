@@ -39,19 +39,19 @@ html, body, .stApp {{
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }}
 
-#MainMenu, footer, header, .stDeployButton {{
+#MainMenu, footer, .stDeployButton {{
     visibility: hidden !important;
     display: none !important;
 }}
 
-/* Fix sidebar collapse button icon without hiding the sidebar. */
-[data-testid="stSidebarCollapseButton"] svg {{
-    display: none !important;
+header {{
+    background: transparent !important;
+    pointer-events: none !important;
 }}
 
-[data-testid="stSidebarCollapseButton"] span {{
-    font-size: 0 !important;
-    visibility: hidden !important;
+header [data-testid="collapsedControl"],
+header [data-testid="stSidebarCollapseButton"] {{
+    pointer-events: auto !important;
 }}
 
 [data-testid="stAppViewContainer"] {{
