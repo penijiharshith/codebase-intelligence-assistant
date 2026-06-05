@@ -14,10 +14,10 @@ def add_3d_background() -> None:
             position: relative;
         }
         .cia-layered-surface::after {
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(5, 150, 105, 0.16);
             border-radius: inherit;
             content: "";
-            inset: 8px -8px -8px 8px;
+            inset: 6px -6px -6px 6px;
             pointer-events: none;
             position: absolute;
             z-index: -1;
@@ -47,9 +47,8 @@ def render_glowing_title(text: str) -> None:
         f"""
         <h1 style="
             color:{THEME['primary']};
-            font-size:clamp(2rem, 4vw, 3rem);
+            font-size:clamp(1.8rem, 3vw, 2.6rem);
             margin:0;
-            text-shadow:0 0 24px {THEME['primary_glow']};
         ">{html.escape(text)}</h1>
         """,
         unsafe_allow_html=True,

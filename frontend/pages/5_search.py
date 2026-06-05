@@ -147,10 +147,10 @@ with content_col:
             copy_code_html = f"""
                 <button
                     style="
-                        border: 1px solid #22304A;
-                        border-radius: 8px;
-                        background: #121A2D;
-                        color: #F8FAFC;
+                        border: 1px solid #111827;
+                        border-radius: 4px;
+                        background: #111827;
+                        color: #FFFFFF;
                         cursor: pointer;
                         font: 14px sans-serif;
                         padding: 8px 12px;

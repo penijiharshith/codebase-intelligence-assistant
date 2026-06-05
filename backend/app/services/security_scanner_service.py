@@ -716,58 +716,6 @@ def _load_indexed_chunks(repo_name: str) -> list[dict[str, Any]]:
         ) from error
 
 
-def _generate_openai_security_report(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("OPENAI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY is required when using OpenAI.")
-
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model,
-            temperature=temperature,
-            messages=[
-                {"role": "system", "content": SECURITY_SYSTEM_PROMPT},
-                {"role": "user", "content": context},
-            ],
-            response_format={"type": "json_object"},
-        )
-        response_text = response.choices[0].message.content
-    except Exception as error:
-        raise LLMAPIError(
-            "OpenAI security scan request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
-
-
-def _generate_gemini_security_report(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("GEMINI_API_KEY is required when using Gemini.")
-
-    try:
-        import google.generativeai as genai
-
-        genai.configure(api_key=api_key)
-        gemini_model = genai.GenerativeModel(model_name=model)
-        response = gemini_model.generate_content(
-            "\n\n".join([SECURITY_SYSTEM_PROMPT, context]),
-            generation_config={"temperature": temperature},
-        )
-        response_text = response.text
-    except Exception as error:
-        raise LLMAPIError(
-            "Gemini security scan request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
-
-
 def _normalize_vulnerability(raw_vulnerability: dict[str, Any], index: int) -> dict[str, Any]:
     severity = str(raw_vulnerability.get("severity", "medium")).strip().lower()
 
@@ -882,7 +830,7 @@ def _is_comment_or_placeholder(line: str) -> bool:
         "os.environ",
         "api_key=api_key",
         "api_key is required",
-        "check openai_api_key",
+        "check api_key",
         "check api key",
         "configure(api_key=api_key",
     ]

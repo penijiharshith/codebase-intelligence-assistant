@@ -182,7 +182,7 @@ def _badge(label: str, color: str) -> str:
     safe_label = html.escape(label)
 
     return (
-        f'<span title="{safe_label}" '
+        f'<span class="cia-badge" title="{safe_label}" '
         f'style="background:{color}24;border:1px solid {color}55;color:{color};'
         "border-radius:20px;display:inline-block;font-size:0.78rem;"
         "font-weight:700;margin-right:0.35rem;padding:0.18rem 0.5rem;"

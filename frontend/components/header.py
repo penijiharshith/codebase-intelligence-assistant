@@ -21,14 +21,14 @@ def render_header(backend_online: bool) -> None:
                     <p>Import, index, search, explain, and document repositories from one focused interface.</p>
                 </div>
                 <div style="
-                    background:rgba(255,255,255,0.14);
-                    border:1px solid rgba(255,255,255,0.22);
-                    border-radius:8px;
+                    background:#FFFFFF;
+                    border:1px solid #E5E7EB;
+                    border-radius:4px;
                     min-width:116px;
                     padding:0.75rem 0.9rem;
                     text-align:center;
                 ">
-                <div style="font-size:0.72rem; opacity:0.76;">Backend</div>
+                <div style="color:#3D4A42; font-size:0.72rem; opacity:0.9;">Backend</div>
                     <div style="align-items:center; display:flex; gap:0.42rem; justify-content:center; margin-top:0.2rem;">
                         <span class="cia-pulse" style="
                             background:{status_color};

@@ -16,17 +16,17 @@ def render_card(
     safe_icon = html.escape(icon)
 
     if variant == "gradient":
-        background = THEME["gradient_primary"]
-        title_color = "white"
-        content_color = "rgba(255, 255, 255, 0.88)"
-        border = "transparent"
+        background = THEME["surface"]
+        title_color = THEME["text"]
+        content_color = THEME["text_secondary"]
+        border = THEME["primary"]
     elif variant == "highlight":
         background = THEME["primary_glow_sm"]
         title_color = THEME["text"]
         content_color = THEME["text_secondary"]
         border = THEME["primary"]
     elif variant == "glass":
-        background = "rgba(26, 26, 36, 0.76)"
+        background = THEME["surface_glass"]
         title_color = THEME["text"]
         content_color = THEME["text_secondary"]
         border = THEME["border"]
@@ -70,7 +70,7 @@ def render_stat_card(label: str, value: str | int, icon: str = "", accent: str |
 
     st.markdown(
         f"""
-        <div class="cia-stat-card cia-depth">
+        <div class="cia-stat-card cia-depth" style="border-left-color:{accent_color};">
             <div style="display:flex; justify-content:space-between; gap:0.75rem;">
                 <div>
                     <div class="cia-stat-label">{safe_label}</div>

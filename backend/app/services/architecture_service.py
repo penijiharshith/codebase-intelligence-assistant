@@ -443,57 +443,6 @@ def _load_indexed_chunks(repo_name: str) -> list[dict[str, Any]]:
         ) from error
 
 
-def _generate_openai_architecture(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("OPENAI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY is required when using OpenAI.")
-
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model,
-            temperature=temperature,
-            messages=[
-                {"role": "system", "content": ARCHITECTURE_SYSTEM_PROMPT},
-                {"role": "user", "content": context},
-            ],
-        )
-        answer = response.choices[0].message.content
-    except Exception as error:
-        raise LLMAPIError(
-            "OpenAI architecture request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(answer)
-
-
-def _generate_gemini_architecture(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("GEMINI_API_KEY is required when using Gemini.")
-
-    try:
-        import google.generativeai as genai
-
-        genai.configure(api_key=api_key)
-        gemini_model = genai.GenerativeModel(model_name=model)
-        response = gemini_model.generate_content(
-            "\n\n".join([ARCHITECTURE_SYSTEM_PROMPT, context]),
-            generation_config={"temperature": temperature},
-        )
-        answer = response.text
-    except Exception as error:
-        raise LLMAPIError(
-            "Gemini architecture request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(answer)
-
-
 def _select_context_chunks(chunks: list[dict], key_files: list[str]) -> list[dict]:
     key_file_set = set(key_files)
     prioritized = [

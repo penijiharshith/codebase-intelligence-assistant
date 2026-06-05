@@ -785,8 +785,7 @@ def detect_external_services(chunks: list[dict]) -> list[dict[str, str]]:
         "PostgreSQL": ["postgres", "postgresql", "psycopg"],
         "MongoDB": ["mongodb", "mongoose", "pymongo"],
         "Firebase": ["firebase", "firestore"],
-        "OpenAI": ["openai_api_key", "openai"],
-        "Gemini": ["gemini_api_key", "google.generativeai"],
+        "Local AI runtime": ["ollama", "ollama_model", "ollama_host"],
     }
     services = []
 
@@ -916,58 +915,6 @@ def _load_architecture_summary(repo_name: str) -> dict[str, Any]:
         raise SetupGuideNotIndexedError(str(error)) from error
     except ArchitectureServiceError:
         raise
-
-
-def _generate_openai_setup_guide(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("OPENAI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY is required when using OpenAI.")
-
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model,
-            temperature=temperature,
-            messages=[
-                {"role": "system", "content": SETUP_GUIDE_SYSTEM_PROMPT},
-                {"role": "user", "content": context},
-            ],
-            response_format={"type": "json_object"},
-        )
-        response_text = response.choices[0].message.content
-    except Exception as error:
-        raise LLMAPIError(
-            "OpenAI setup guide request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
-
-
-def _generate_gemini_setup_guide(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("GEMINI_API_KEY is required when using Gemini.")
-
-    try:
-        import google.generativeai as genai
-
-        genai.configure(api_key=api_key)
-        gemini_model = genai.GenerativeModel(model_name=model)
-        response = gemini_model.generate_content(
-            "\n\n".join([SETUP_GUIDE_SYSTEM_PROMPT, context]),
-            generation_config={"temperature": temperature},
-        )
-        response_text = response.text
-    except Exception as error:
-        raise LLMAPIError(
-            "Gemini setup guide request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
 
 
 def _read_package_scripts(repo_path: Path) -> dict[str, dict[str, str]]:
@@ -1119,7 +1066,7 @@ def _example_for_env_var(name: str) -> str:
     lower_name = name.lower()
 
     if "database" in lower_name or "db" in lower_name:
-        return "postgresql://user:password@localhost:5432/app"
+        return "your_database_url_here"
 
     if "url" in lower_name:
         return "http://localhost:8000"

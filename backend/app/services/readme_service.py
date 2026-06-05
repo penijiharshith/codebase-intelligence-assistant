@@ -675,59 +675,6 @@ def _load_architecture_summary(repo_name: str) -> dict[str, Any]:
         raise
 
 
-def _generate_openai_readme(model: str, temperature: float, context: str) -> str:
-    import os
-
-    api_key = os.getenv("OPENAI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY is required when using OpenAI.")
-
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model,
-            temperature=temperature,
-            messages=[
-                {"role": "system", "content": README_SYSTEM_PROMPT},
-                {"role": "user", "content": context},
-            ],
-        )
-        readme_content = response.choices[0].message.content
-    except Exception as error:
-        raise LLMAPIError(
-            "OpenAI README request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_readme_text(readme_content)
-
-
-def _generate_gemini_readme(model: str, temperature: float, context: str) -> str:
-    import os
-
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("GEMINI_API_KEY is required when using Gemini.")
-
-    try:
-        import google.generativeai as genai
-
-        genai.configure(api_key=api_key)
-        gemini_model = genai.GenerativeModel(model_name=model)
-        response = gemini_model.generate_content(
-            "\n\n".join([README_SYSTEM_PROMPT, context]),
-            generation_config={"temperature": temperature},
-        )
-        readme_content = response.text
-    except Exception as error:
-        raise LLMAPIError(
-            "Gemini README request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_readme_text(readme_content)
 
 
 def _get_cached_readme(repo_name: str) -> dict[str, Any] | None:

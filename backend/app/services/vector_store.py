@@ -14,7 +14,6 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 PROJECT_DIR = BACKEND_DIR.parent
 DEFAULT_CHROMA_DB_PATH = BACKEND_DIR / "chroma_db"
 DEFAULT_EMBEDDING_MODEL = "all-MiniLM-L6-v2"
-OPENAI_EMBEDDING_MODEL = "text-embedding-ada-002"
 
 load_dotenv(BACKEND_DIR / ".env")
 
@@ -272,19 +271,6 @@ def _get_embedding_function():
             "ChromaDB is not installed. Run 'pip install -r requirements.txt'."
         ) from error
 
-    if embedding_model.lower() in {"openai", "ada-002", OPENAI_EMBEDDING_MODEL}:
-        api_key = os.getenv("OPENAI_API_KEY")
-
-        if not api_key:
-            raise VectorStoreError(
-                "OPENAI_API_KEY is required when EMBEDDING_MODEL is set to OpenAI."
-            )
-
-        return embedding_functions.OpenAIEmbeddingFunction(
-            api_key=api_key,
-            model_name=OPENAI_EMBEDDING_MODEL,
-        )
-
     try:
         return embedding_functions.SentenceTransformerEmbeddingFunction(
             model_name=embedding_model,
@@ -292,7 +278,7 @@ def _get_embedding_function():
     except Exception as error:
         raise VectorStoreError(
             "Failed to initialize HuggingFace embeddings. "
-            "Install sentence-transformers or choose OpenAI embeddings."
+            "Install sentence-transformers or set EMBEDDING_MODEL to a local model."
         ) from error
 
 

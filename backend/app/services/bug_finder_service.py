@@ -439,58 +439,6 @@ def _load_indexed_chunks(repo_name: str) -> list[dict[str, Any]]:
         ) from error
 
 
-def _generate_openai_bug_report(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("OPENAI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY is required when using OpenAI.")
-
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model,
-            temperature=temperature,
-            messages=[
-                {"role": "system", "content": BUG_FINDER_SYSTEM_PROMPT},
-                {"role": "user", "content": context},
-            ],
-            response_format={"type": "json_object"},
-        )
-        response_text = response.choices[0].message.content
-    except Exception as error:
-        raise LLMAPIError(
-            "OpenAI bug finder request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
-
-
-def _generate_gemini_bug_report(model: str, temperature: float, context: str) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMConfigurationError("GEMINI_API_KEY is required when using Gemini.")
-
-    try:
-        import google.generativeai as genai
-
-        genai.configure(api_key=api_key)
-        gemini_model = genai.GenerativeModel(model_name=model)
-        response = gemini_model.generate_content(
-            "\n\n".join([BUG_FINDER_SYSTEM_PROMPT, context]),
-            generation_config={"temperature": temperature},
-        )
-        response_text = response.text
-    except Exception as error:
-        raise LLMAPIError(
-            "Gemini bug finder request failed. Check API key, model, and network access."
-        ) from error
-
-    return _clean_llm_text(response_text)
-
-
 def _clean_repo_name(repo_name: str) -> str:
     cleaned_repo_name = repo_name.strip()
 

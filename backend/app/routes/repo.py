@@ -1,6 +1,7 @@
+import json
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 from pydantic import BaseModel
 
 from app.services.architecture_service import (
@@ -55,14 +56,20 @@ from app.services.setup_guide_service import (
     SetupGuideServiceError,
     generate_setup_guide,
 )
-from app.services.vector_store import VectorStoreError, get_chunks_by_ids
+from app.services.vector_store import (
+    VectorStoreError,
+    get_all_chunks,
+    get_chunks_by_ids,
+    list_collections,
+)
 
 
 router = APIRouter(prefix="/api", tags=["repositories"])
 
 
 class ImportRepoRequest(BaseModel):
-    repo_url: str
+    url: str | None = None
+    repo_url: str | None = None
 
 
 class ImportRepoResponse(BaseModel):
@@ -70,6 +77,8 @@ class ImportRepoResponse(BaseModel):
     repo_name: str
     repo_path: str
     total_files: int
+    total_chunks: int | None = None
+    status: str | None = None
 
 
 class IndexRepoRequest(BaseModel):
@@ -126,9 +135,11 @@ class RepoFilesResponse(BaseModel):
 
 
 class SearchRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     query: str
     top_k: int | None = None
+    threshold: float | None = None
 
 
 class SearchResult(BaseModel):
@@ -149,7 +160,8 @@ class SearchResponse(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     question: str
     top_k: int | None = None
 
@@ -192,7 +204,8 @@ class CitationsExportResponse(BaseModel):
 
 
 class ArchitectureSummaryRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     cache_architecture_summary: bool = True
     refresh: bool = False
 
@@ -219,7 +232,8 @@ class ArchitectureSummaryResponse(BaseModel):
 
 
 class GenerateReadmeRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     template: str = "comprehensive"
     cache_readme: bool = True
     refresh: bool = False
@@ -237,7 +251,8 @@ class GenerateReadmeResponse(BaseModel):
 
 
 class ExportReadmeRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     format: str = "md"
 
 
@@ -252,7 +267,8 @@ class ExportReadmeResponse(BaseModel):
 
 
 class FindBugsRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     focus_areas: list[str] | None = None
     cache_bug_scan: bool = True
     refresh: bool = False
@@ -284,7 +300,8 @@ class FindBugsResponse(BaseModel):
 
 
 class SecurityScanRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     scan_types: list[str] | None = None
     cache_security_scan: bool = True
     refresh: bool = False
@@ -319,7 +336,8 @@ class SecurityScanResponse(BaseModel):
 
 
 class SetupGuideRequest(BaseModel):
-    repo_name: str
+    repo_name: str | None = None
+    repo_id: str | None = None
     cache_setup_guide: bool = True
     refresh: bool = False
 
@@ -335,14 +353,21 @@ class SetupGuideResponse(BaseModel):
 
 
 @router.post(
-    "/import-repo",
+    "/import",
     response_model=ImportRepoResponse,
     status_code=status.HTTP_200_OK,
 )
 def import_repo(request: ImportRepoRequest) -> ImportRepoResponse:
-    """Import a GitHub repository and return basic file-count metadata."""
+    """Import and index a GitHub repository."""
+    url = request.url or request.repo_url
+    if not url:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="url or repo_url is required.",
+        )
     try:
-        repo_data = import_repository(request.repo_url)
+        repo_data = import_repository(url)
+        index_data = index_repository(repo_data["repo_name"])
     except InvalidRepoUrlError as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -353,8 +378,20 @@ def import_repo(request: ImportRepoRequest) -> ImportRepoResponse:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(error),
         ) from error
+    except (InvalidRepoNameError, RepoNotFoundError) as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        ) from error
 
-    return ImportRepoResponse(success=True, **repo_data)
+    return ImportRepoResponse(
+        success=True,
+        repo_name=repo_data["repo_name"],
+        repo_path=repo_data["repo_path"],
+        total_files=index_data["total_files"],
+        total_chunks=index_data["total_chunks"],
+        status="indexed" if index_data["embedding_status"] == "success" else index_data["embedding_status"],
+    )
 
 
 @router.post(
@@ -418,13 +455,24 @@ def delete_repo(repo_name: str) -> DeleteRepoResponse:
     return DeleteRepoResponse(**delete_result)
 
 
+@router.delete(
+    "/repos/{id}",
+    response_model=DeleteRepoResponse,
+    status_code=status.HTTP_200_OK,
+)
+def delete_repo_for_react(id: str) -> DeleteRepoResponse:
+    """Delete an imported repository using the React dashboard REST route."""
+    return delete_repo(id)
+
+
 @router.get(
-    "/repos/{repo_name}/files",
+    "/repos/{id}/files",
     response_model=RepoFilesResponse,
     status_code=status.HTTP_200_OK,
 )
-def list_repo_files(repo_name: str) -> RepoFilesResponse:
+def list_repo_files(id: str) -> RepoFilesResponse:
     """List valid files in an imported repository with read-only contents."""
+    repo_name = id
     try:
         repo_path = get_repository_path(repo_name)
     except InvalidRepoNameError as error:
@@ -465,11 +513,12 @@ def list_repo_files(repo_name: str) -> RepoFilesResponse:
 def search_repo(request: SearchRequest) -> SearchResponse:
     """Search indexed code chunks and return file citations."""
     top_k = request.top_k if request.top_k is not None else get_default_top_k()
+    repo_name = _get_request_repo_name(request)
 
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         search_result = search_chunks(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             query=request.query,
             top_k=top_k,
         )
@@ -505,11 +554,12 @@ def search_repo(request: SearchRequest) -> SearchResponse:
 def chat_with_repo(request: ChatRequest) -> ChatResponse:
     """Answer a codebase question using semantic search and an LLM."""
     top_k = request.top_k if request.top_k is not None else get_default_top_k()
+    repo_name = _get_request_repo_name(request)
 
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         chat_result = answer_question(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             question=request.question,
             top_k=top_k,
         )
@@ -546,10 +596,12 @@ def architecture_summary(
     request: ArchitectureSummaryRequest,
 ) -> ArchitectureSummaryResponse:
     """Generate an AI-assisted architecture summary for an indexed repository."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         summary = generate_architecture_summary(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             cache_architecture_summary=request.cache_architecture_summary,
             refresh=request.refresh,
         )
@@ -578,16 +630,30 @@ def architecture_summary(
 
 
 @router.post(
+    "/architecture",
+    response_model=ArchitectureSummaryResponse,
+    status_code=status.HTTP_200_OK,
+)
+def architecture_summary_for_react(
+    request: ArchitectureSummaryRequest,
+) -> ArchitectureSummaryResponse:
+    """React dashboard alias for architecture summaries."""
+    return architecture_summary(request)
+
+
+@router.post(
     "/generate-readme",
     response_model=GenerateReadmeResponse,
     status_code=status.HTTP_200_OK,
 )
 def readme_generation(request: GenerateReadmeRequest) -> GenerateReadmeResponse:
     """Generate a professional README for an indexed repository."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         readme_result = generate_readme(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             template=request.template,
             cache_readme=request.cache_readme,
             refresh=request.refresh,
@@ -623,16 +689,28 @@ def readme_generation(request: GenerateReadmeRequest) -> GenerateReadmeResponse:
 
 
 @router.post(
+    "/readme",
+    response_model=GenerateReadmeResponse,
+    status_code=status.HTTP_200_OK,
+)
+def readme_generation_for_react(request: GenerateReadmeRequest) -> GenerateReadmeResponse:
+    """React dashboard alias for README generation."""
+    return readme_generation(request)
+
+
+@router.post(
     "/export-readme",
     response_model=ExportReadmeResponse,
     status_code=status.HTTP_200_OK,
 )
 def readme_export(request: ExportReadmeRequest) -> ExportReadmeResponse:
     """Save the generated README to the repo and return export content."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         export_result = export_generated_readme(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             export_format=request.format,
         )
     except (InvalidRepoNameError, ReadmeServiceError) as error:
@@ -672,10 +750,12 @@ def readme_export(request: ExportReadmeRequest) -> ExportReadmeResponse:
 )
 def setup_guide(request: SetupGuideRequest) -> SetupGuideResponse:
     """Generate a step-by-step setup guide for an indexed repository."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         guide_result = generate_setup_guide(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             cache_setup_guide=request.cache_setup_guide,
             refresh=request.refresh,
         )
@@ -709,16 +789,28 @@ def setup_guide(request: SetupGuideRequest) -> SetupGuideResponse:
 
 
 @router.post(
+    "/setup",
+    response_model=SetupGuideResponse,
+    status_code=status.HTTP_200_OK,
+)
+def setup_guide_for_react(request: SetupGuideRequest) -> SetupGuideResponse:
+    """React dashboard alias for setup guide generation."""
+    return setup_guide(request)
+
+
+@router.post(
     "/find-bugs",
     response_model=FindBugsResponse,
     status_code=status.HTTP_200_OK,
 )
 def bug_finder(request: FindBugsRequest) -> FindBugsResponse:
     """Analyze indexed code chunks for likely bugs and reliability issues."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         bug_result = find_bugs(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             focus_areas=request.focus_areas,
             cache_bug_scan=request.cache_bug_scan,
             refresh=request.refresh,
@@ -753,16 +845,28 @@ def bug_finder(request: FindBugsRequest) -> FindBugsResponse:
 
 
 @router.post(
+    "/bugs",
+    response_model=FindBugsResponse,
+    status_code=status.HTTP_200_OK,
+)
+def bug_finder_for_react(request: FindBugsRequest) -> FindBugsResponse:
+    """React dashboard alias for bug analysis."""
+    return bug_finder(request)
+
+
+@router.post(
     "/security-scan",
     response_model=SecurityScanResponse,
     status_code=status.HTTP_200_OK,
 )
 def security_scan(request: SecurityScanRequest) -> SecurityScanResponse:
     """Scan indexed code and config files for common security vulnerabilities."""
+    repo_name = _get_request_repo_name(request)
+
     try:
-        get_repository_path(request.repo_name)
+        get_repository_path(repo_name)
         scan_result = scan_security(
-            repo_name=request.repo_name,
+            repo_name=repo_name,
             scan_types=request.scan_types,
             cache_security_scan=request.cache_security_scan,
             refresh=request.refresh,
@@ -794,6 +898,101 @@ def security_scan(request: SecurityScanRequest) -> SecurityScanResponse:
         ) from error
 
     return SecurityScanResponse(**scan_result)
+
+
+@router.post(
+    "/security",
+    response_model=SecurityScanResponse,
+    status_code=status.HTTP_200_OK,
+)
+def security_scan_for_react(request: SecurityScanRequest) -> SecurityScanResponse:
+    """React dashboard alias for security scanning."""
+    return security_scan(request)
+
+
+@router.get(
+    "/citations",
+    status_code=status.HTTP_200_OK,
+)
+def list_citations(repo_name: str | None = None) -> list[dict[str, Any]]:
+    """List stored chunk citations for the React dashboard."""
+    return _collect_citations(repo_name)
+
+
+@router.delete(
+    "/citations/{id}",
+    status_code=status.HTTP_200_OK,
+)
+def delete_citation(id: str) -> dict[str, Any]:
+    """Acknowledge citation deletion for dashboard session state."""
+    return {
+        "success": True,
+        "id": id,
+        "message": "Citation removed from the dashboard session.",
+    }
+
+
+@router.get(
+    "/citations/export",
+    status_code=status.HTTP_200_OK,
+)
+def export_citations_for_react(
+    format: str = "json",
+    repo_name: str | None = None,
+) -> Response:
+    """Export citations in JSON, CSV, or TXT for the React dashboard."""
+    export_format = format.lower()
+
+    if export_format not in {"json", "csv", "txt"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="format must be one of: json, csv, txt.",
+        )
+
+    citations = _collect_citations(repo_name)
+
+    if export_format == "json":
+        return Response(
+            content=json.dumps(citations, indent=2),
+            media_type="application/json",
+            headers={"Content-Disposition": 'attachment; filename="citations.json"'},
+        )
+
+    if export_format == "csv":
+        import csv
+        from io import StringIO
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(["id", "repo_name", "file", "language", "line_start", "line_end"])
+
+        for citation in citations:
+            writer.writerow(
+                [
+                    citation["id"],
+                    citation["repo_name"],
+                    citation["file"],
+                    citation["language"],
+                    citation["line_start"],
+                    citation["line_end"],
+                ]
+            )
+
+        return Response(
+            content=output.getvalue(),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="citations.csv"'},
+        )
+
+    content = "\n".join(
+        f'{citation["repo_name"]}/{citation["file"]} lines {citation["line_start"]}-{citation["line_end"]}'
+        for citation in citations
+    )
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={"Content-Disposition": 'attachment; filename="citations.txt"'},
+    )
 
 
 @router.post(
@@ -844,6 +1043,53 @@ def export_citations(request: CitationsExportRequest) -> CitationsExportResponse
         citations=citations,
         content=_format_export_content(citations, export_format),
     )
+
+
+def _get_request_repo_name(request: BaseModel) -> str:
+    repo_name = getattr(request, "repo_name", None) or getattr(request, "repo_id", None)
+
+    if not repo_name:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="repo_name or repo_id is required.",
+        )
+
+    return repo_name
+
+
+def _collect_citations(repo_name: str | None = None) -> list[dict[str, Any]]:
+    repo_names = [repo_name] if repo_name else list_collections()
+    citations: list[dict[str, Any]] = []
+
+    for current_repo_name in repo_names:
+        if not current_repo_name:
+            continue
+
+        try:
+            chunks = get_all_chunks(current_repo_name)
+        except VectorStoreError:
+            continue
+
+        for chunk in chunks:
+            citations.append(
+                {
+                    "id": chunk["chunk_id"],
+                    "chunk_id": chunk["chunk_id"],
+                    "repo_name": chunk["repo_name"],
+                    "repo_id": chunk["repo_name"],
+                    "file": chunk["file_path"],
+                    "file_path": chunk["file_path"],
+                    "language": chunk["language"],
+                    "line_start": chunk["start_line"],
+                    "line_end": chunk["end_line"],
+                    "start_line": chunk["start_line"],
+                    "end_line": chunk["end_line"],
+                    "snippet": chunk["content"],
+                    "content": chunk["content"],
+                }
+            )
+
+    return citations
 
 
 def _infer_repo_name_from_chunk_id(chunk_id: str) -> str:

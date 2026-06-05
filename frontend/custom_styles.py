@@ -8,7 +8,7 @@ def get_global_css() -> str:
 
     return f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
 
@@ -31,6 +31,15 @@ def get_global_css() -> str:
     --cia-text: {t['text']};
     --cia-text-secondary: {t['text_secondary']};
     --cia-text-muted: {t['text_muted']};
+    --cia-input-text: #0f172a;
+    --cia-placeholder-text: #64748b;
+    --cia-primary-text: #047857;
+    --cia-accent-text: #0e7490;
+    --cia-success-text: #15803d;
+    --cia-warning-text: #b45309;
+    --cia-danger-text: #dc2626;
+    --cia-info-text: #1d4ed8;
+    --cia-badge-text: #334155;
 }}
 
 html, body, .stApp {{
@@ -55,32 +64,24 @@ header [data-testid="stSidebarCollapseButton"] {{
 }}
 
 [data-testid="stAppViewContainer"] {{
-    background:
-        radial-gradient(circle at 5% 12%, {t['accent_glow']} 0, transparent 24%),
-        radial-gradient(circle at 88% 5%, {t['primary_glow']} 0, transparent 26%),
-        linear-gradient(rgba(34, 48, 74, 0.20) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 48, 74, 0.16) 1px, transparent 1px),
-        var(--cia-bg) !important;
-    background-size: auto, auto, 48px 48px, 48px 48px, auto !important;
+    background: var(--cia-bg) !important;
 }}
 
 .block-container {{
     background: transparent !important;
-    max-width: 1240px !important;
-    padding: 1.25rem 1.75rem 3rem !important;
+    max-width: 1440px !important;
+    padding: 1.5rem 2rem 3rem !important;
 }}
 
 [data-testid="stSidebar"] {{
-    background:
-        radial-gradient(circle at 25% 8%, {t['primary_glow']} 0, transparent 28%),
-        #080D19 !important;
+    background: #F9FAFB !important;
     border-right: 1px solid var(--cia-border) !important;
-    min-width: 220px !important;
-    width: 220px !important;
+    min-width: 260px !important;
+    width: 260px !important;
 }}
 
 [data-testid="stSidebar"] * {{
-    color: var(--cia-text) !important;
+    color: var(--cia-text-secondary) !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }}
 
@@ -90,18 +91,26 @@ header [data-testid="stSidebarCollapseButton"] {{
 
 [data-testid="stSidebarNav"] a {{
     border: 1px solid transparent !important;
-    border-radius: 8px !important;
+    border-left: 2px solid transparent !important;
+    border-radius: 4px !important;
     color: var(--cia-text-secondary) !important;
     font-size: 13px !important;
-    margin: 2px 8px !important;
+    font-weight: 500 !important;
+    margin: 2px 10px !important;
     min-height: 36px !important;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
 }}
 
 [data-testid="stSidebarNav"] a:hover {{
-    background: rgba(124, 58, 237, 0.12) !important;
-    border-color: rgba(124, 58, 237, 0.28) !important;
-    color: var(--cia-text) !important;
+    background: rgba(5, 150, 105, 0.08) !important;
+    border-color: rgba(5, 150, 105, 0.26) !important;
+    color: var(--cia-primary-text) !important;
+}}
+
+[data-testid="stSidebarNav"] a:hover *,
+[data-testid="stSidebarNav"] a[aria-current="page"],
+[data-testid="stSidebarNav"] a[aria-current="page"] * {{
+    color: var(--cia-primary-text) !important;
 }}
 
 h1, h2, h3, h4, h5, h6, p, label, span, div {{
@@ -112,16 +121,22 @@ h1, h2, h3, h4, h5, h6 {{
     color: var(--cia-text) !important;
 }}
 
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] * {{
+    color: var(--cia-text-secondary) !important;
+    -webkit-text-fill-color: var(--cia-text-secondary) !important;
+}}
+
 a {{
-    color: var(--cia-primary) !important;
+    color: var(--cia-primary-text) !important;
 }}
 
 .stButton > button,
 .stDownloadButton > button {{
-    background: {t['gradient_primary']} !important;
-    border: 1px solid rgba(168, 85, 247, 0.45) !important;
-    border-radius: 9px !important;
-    box-shadow: 0 0 24px {t['primary_glow']} !important;
+    background: #111827 !important;
+    border: 1px solid #111827 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
     color: white !important;
     font-size: 14px !important;
     font-weight: 600 !important;
@@ -132,8 +147,10 @@ a {{
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {{
-    box-shadow: 0 4px 24px {t['primary_glow']} !important;
-    filter: brightness(1.1) !important;
+    background: var(--cia-primary-hover) !important;
+    border-color: var(--cia-primary-hover) !important;
+    box-shadow: 0 0 0 3px {t['primary_glow_sm']} !important;
+    filter: none !important;
     transform: translateY(-1px) !important;
 }}
 
@@ -142,15 +159,53 @@ a {{
     transform: translateY(0) !important;
 }}
 
+.stButton > button *,
+.stDownloadButton > button * {{
+    color: inherit !important;
+    -webkit-text-fill-color: inherit !important;
+}}
+
+.stButton > button:disabled,
+.stDownloadButton > button:disabled {{
+    background: #E5E7EB !important;
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    opacity: 1 !important;
+    transform: none !important;
+}}
+
 .stTextInput > div > div > input,
 .stTextArea textarea {{
-    background: rgba(7, 11, 22, 0.72) !important;
+    background: var(--cia-surface) !important;
     border: 1px solid var(--cia-border) !important;
-    border-radius: 8px !important;
+    border-radius: 4px !important;
     color: var(--cia-text) !important;
     font-size: 14px !important;
     padding: 12px 16px !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}}
+
+.stTextInput > div > div > input,
+.stTextArea textarea,
+div[data-testid="stTextInput"] input,
+div[data-testid="stTextArea"] textarea,
+div[data-testid="stChatInput"] textarea {{
+    color: var(--cia-input-text) !important;
+    -webkit-text-fill-color: var(--cia-input-text) !important;
+    background-color: #ffffff !important;
+    caret-color: var(--cia-input-text) !important;
+}}
+
+div[data-testid="stTextInput"] input::placeholder,
+div[data-testid="stTextArea"] textarea::placeholder,
+div[data-testid="stChatInput"] textarea::placeholder,
+input::placeholder,
+textarea::placeholder {{
+    color: var(--cia-placeholder-text) !important;
+    -webkit-text-fill-color: var(--cia-placeholder-text) !important;
+    opacity: 1 !important;
 }}
 
 .stTextInput > div > div > input:focus,
@@ -162,20 +217,74 @@ a {{
 
 .stSelectbox > div > div,
 [data-baseweb="select"] > div {{
-    background: rgba(18, 26, 45, 0.88) !important;
+    background: var(--cia-surface) !important;
     border-color: var(--cia-border) !important;
     color: var(--cia-text) !important;
+}}
+
+[data-testid="stSelectbox"] *,
+[data-baseweb="select"] *,
+[role="listbox"] *,
+[role="option"] {{
+    color: var(--cia-input-text) !important;
+    -webkit-text-fill-color: var(--cia-input-text) !important;
+}}
+
+[role="listbox"],
+[role="option"] {{
+    background: #FFFFFF !important;
+}}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {{
+    background: #F1F5F9 !important;
+    color: var(--cia-input-text) !important;
+}}
+
+[data-baseweb="tag"] {{
+    background: #E0F2FE !important;
+    color: var(--cia-input-text) !important;
 }}
 
 .stSlider > div > div > div > div {{
     background: var(--cia-primary) !important;
 }}
 
+[data-testid="stSlider"] [role="slider"] {{
+    background: var(--cia-primary-hover) !important;
+    border-color: #FFFFFF !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}}
+
+[data-testid="stSlider"] [role="slider"] * {{
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}}
+
+[data-testid="stSliderThumbValue"] {{
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}}
+
+[data-testid="stSlider"] label,
+[data-testid="stSlider"] p,
+[data-testid="stCheckbox"] label,
+[data-testid="stCheckbox"] p,
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] p,
+[data-testid="stNumberInput"] label,
+[data-testid="stNumberInput"] input {{
+    color: var(--cia-text-secondary) !important;
+    -webkit-text-fill-color: var(--cia-text-secondary) !important;
+}}
+
 [data-testid="metric-container"],
 [data-testid="stMetric"] {{
     background: var(--cia-surface) !important;
     border: 1px solid var(--cia-border) !important;
-    border-radius: 12px !important;
+    border-left: 4px solid var(--cia-primary) !important;
+    border-radius: 4px !important;
     padding: 20px !important;
 }}
 
@@ -191,7 +300,7 @@ a {{
 [data-testid="stExpander"] {{
     background: var(--cia-surface) !important;
     border: 1px solid var(--cia-border) !important;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
     overflow: hidden !important;
 }}
 
@@ -201,24 +310,30 @@ a {{
     padding: 14px 16px !important;
 }}
 
+[data-testid="stExpander"] p,
+[data-testid="stExpander"] li,
+[data-testid="stExpander"] span {{
+    color: var(--cia-text-secondary) !important;
+}}
+
 .stTabs [data-baseweb="tab-list"] {{
     background: var(--cia-surface) !important;
     border: 1px solid var(--cia-border) !important;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
     gap: 2px !important;
     padding: 4px !important;
 }}
 
 .stTabs [data-baseweb="tab"] {{
     background: transparent !important;
-    border-radius: 8px !important;
+    border-radius: 3px !important;
     color: var(--cia-text-secondary) !important;
     font-weight: 500 !important;
     transition: all 0.2s ease !important;
 }}
 
 .stTabs [aria-selected="true"] {{
-    background: {t['primary_glow']} !important;
+    background: {t['primary_glow_sm']} !important;
     color: var(--cia-primary) !important;
 }}
 
@@ -230,8 +345,9 @@ hr {{
 
 code {{
     background: var(--cia-surface-elevated) !important;
+    border: 1px solid var(--cia-border) !important;
     border-radius: 4px !important;
-    color: var(--cia-primary) !important;
+    color: var(--cia-primary-text) !important;
     font-size: 13px !important;
     padding: 2px 6px !important;
 }}
@@ -239,15 +355,67 @@ code {{
 pre {{
     background: var(--cia-surface-elevated) !important;
     border: 1px solid var(--cia-border) !important;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
+    color: #1F2937 !important;
+    -webkit-text-fill-color: #1F2937 !important;
     padding: 16px !important;
 }}
 
+pre code,
+[data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code {{
+    background: transparent !important;
+    border: none !important;
+    color: #1F2937 !important;
+    -webkit-text-fill-color: #1F2937 !important;
+}}
+
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] * {{
+    color: #475569 !important;
+}}
+
+.stButton > button:not(:disabled) [data-testid="stMarkdownContainer"] p,
+.stDownloadButton > button:not(:disabled) [data-testid="stMarkdownContainer"] p {{
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}}
+
+.stButton > button:disabled [data-testid="stMarkdownContainer"] p,
+.stDownloadButton > button:disabled [data-testid="stMarkdownContainer"] p {{
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+}}
+
+[data-testid="stAlert"] *,
+[data-testid="stStatus"] *,
+[data-testid="stSpinner"] *,
+[data-testid="stNotification"] * {{
+    color: var(--cia-text) !important;
+}}
+
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stAlert"] p,
+[data-testid="stStatus"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stStatus"] p {{
+    color: var(--cia-input-text) !important;
+    -webkit-text-fill-color: var(--cia-input-text) !important;
+}}
+
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"],
+[data-testid="stTable"] * {{
+    color: var(--cia-input-text) !important;
+}}
+
 div[data-testid="stVerticalBlockBorderWrapper"] {{
-    background: var(--cia-surface-glass, rgba(18, 26, 45, 0.78)) !important;
+    background: var(--cia-surface-glass, rgba(255, 255, 255, 0.94)) !important;
     border-color: var(--cia-border) !important;
-    border-radius: 12px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 48px rgba(0, 0, 0, 0.24) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
 }}
 
 ::-webkit-scrollbar {{ height: 6px; width: 6px; }}
@@ -259,7 +427,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 ::-webkit-scrollbar-thumb:hover {{ background: var(--cia-text-muted); }}
 
 .muted {{
-    color: var(--cia-text-secondary);
+    color: #475569;
     font-size: 0.92rem;
 }}
 
@@ -277,18 +445,23 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
     text-transform: uppercase;
 }}
 
+.language-badge,
+.cia-badge {{
+    color: var(--cia-badge-text) !important;
+}}
+
 .cia-card {{
     background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 14px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     padding: 20px;
-    transition: all 0.25s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }}
 
 .cia-card:hover {{
     border-color: var(--cia-primary);
-    box-shadow: 0 8px 30px {t['primary_glow']};
-    transform: translateY(-3px);
+    box-shadow: 0 0 0 3px {t['primary_glow_sm']};
 }}
 
 .cia-stat-grid {{
@@ -301,7 +474,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 .cia-stat-card {{
     background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
+    border-left: 4px solid var(--cia-primary);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     padding: 20px;
     transition: all 0.2s ease;
 }}
@@ -315,9 +490,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .cia-stat-value {{
-    color: var(--cia-text);
-    font-size: 26px;
-    font-weight: 700;
+    color: var(--cia-text) !important;
+    font-size: 24px;
+    font-weight: 600;
     margin-bottom: 4px;
     overflow-wrap: anywhere;
 }}
@@ -350,7 +525,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .cia-message {{
-    border-radius: 18px;
+    border-radius: 8px;
     font-size: 14px;
     line-height: 1.65;
     max-width: 80%;
@@ -358,23 +533,23 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .cia-message.user {{
-    background: {t['gradient_primary']};
-    border-radius: 18px 4px 18px 18px;
-    box-shadow: 0 4px 16px {t['primary_glow']};
+    background: #111827;
+    border-radius: 8px 2px 8px 8px;
+    box-shadow: none;
     color: white;
 }}
 
 .cia-message.assistant {{
     background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 4px 18px 18px 18px;
+    border-radius: 2px 8px 8px 8px;
     color: var(--cia-text);
 }}
 
 .cia-code-shell {{
     background: var(--cia-surface-elevated);
     border: 1px solid var(--cia-border);
-    border-radius: 10px;
+    border-radius: 4px;
     overflow: hidden;
 }}
 
@@ -412,7 +587,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 .cia-flow-node {{
     background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 18px;
     text-align: center;
     transition: all 0.2s ease;
@@ -420,8 +595,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 
 .cia-flow-node:hover {{
     border-color: var(--cia-primary);
-    box-shadow: 0 0 24px {t['primary_glow']};
-    transform: translateY(-2px);
+    box-shadow: 0 0 0 3px {t['primary_glow_sm']};
 }}
 
 .cia-flow-node strong {{
@@ -441,8 +615,8 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 @keyframes glow-pulse {{
-    0%, 100% {{ box-shadow: 0 0 20px {t['primary_glow']}; }}
-    50% {{ box-shadow: 0 0 40px {t['accent_glow']}; }}
+    0%, 100% {{ box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }}
+    50% {{ box-shadow: 0 0 0 3px {t['primary_glow_sm']}; }}
 }}
 
 @keyframes shimmer {{
@@ -464,33 +638,29 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 
 .stitch-topbar {{
     align-items: center;
-    background: rgba(8, 13, 25, 0.72);
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
+    border-radius: 4px;
     display: flex;
     gap: 12px;
     justify-content: space-between;
     margin-bottom: 18px;
     padding: 10px 14px;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }}
 
 .stitch-kicker {{
-    color: var(--cia-accent);
+    color: var(--cia-accent-text);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
 }}
 
 .stitch-panel {{
-    background:
-        linear-gradient(180deg, rgba(18, 26, 45, 0.92), rgba(10, 16, 31, 0.88)),
-        var(--cia-surface);
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 14px;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.04),
-        0 20px 60px rgba(0, 0, 0, 0.28);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     overflow: hidden;
     padding: 18px;
     position: relative;
@@ -508,12 +678,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .stitch-hero-stage {{
-    background:
-        radial-gradient(circle at 52% 28%, rgba(34, 211, 238, 0.22), transparent 24%),
-        radial-gradient(circle at 74% 60%, rgba(124, 58, 237, 0.22), transparent 30%),
-        linear-gradient(180deg, rgba(11, 18, 35, 0.88), rgba(7, 11, 22, 0.92));
-    border: 1px solid rgba(124, 58, 237, 0.48);
-    border-radius: 14px;
+    background: var(--cia-surface);
+    border: 1px solid var(--cia-border);
+    border-radius: 4px;
     min-height: 210px;
     overflow: hidden;
     padding: 24px;
@@ -521,19 +688,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .stitch-hero-stage::after {{
-    background:
-        linear-gradient(rgba(34, 211, 238, 0.10) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.10) 1px, transparent 1px);
-    background-size: 28px 28px;
-    bottom: -30px;
-    content: "";
-    height: 120px;
-    left: 24px;
-    opacity: 0.55;
-    position: absolute;
-    right: 24px;
-    transform: perspective(420px) rotateX(64deg);
-    transform-origin: center bottom;
+    display: none;
 }}
 
 .stitch-pipeline {{
@@ -547,10 +702,11 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .stitch-pipeline-node {{
-    background: rgba(18, 26, 45, 0.78);
-    border: 1px solid rgba(34, 211, 238, 0.25);
-    border-radius: 14px;
-    box-shadow: 0 0 28px rgba(34, 211, 238, 0.12);
+    background: #FFFFFF;
+    border: 1px solid var(--cia-border);
+    border-left: 4px solid var(--cia-primary);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     min-height: 106px;
     padding: 14px;
     text-align: center;
@@ -558,10 +714,10 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 
 .stitch-pipeline-icon {{
     align-items: center;
-    background: rgba(34, 211, 238, 0.10);
-    border: 1px solid rgba(34, 211, 238, 0.32);
-    border-radius: 12px;
-    color: var(--cia-accent);
+    background: rgba(5, 150, 105, 0.10);
+    border: 1px solid rgba(5, 150, 105, 0.24);
+    border-radius: 4px;
+    color: var(--cia-primary-text);
     display: inline-flex;
     font-size: 18px;
     font-weight: 800;
@@ -578,37 +734,38 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .stitch-repo-card {{
-    background: linear-gradient(145deg, rgba(18, 26, 45, 0.96), rgba(9, 24, 38, 0.88));
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    border-left: 4px solid var(--cia-primary);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     min-height: 154px;
     padding: 16px;
 }}
 
 .stitch-result-card {{
-    background: rgba(12, 18, 34, 0.92);
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
-    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.24);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     margin-bottom: 12px;
     overflow: hidden;
 }}
 
 .stitch-side-panel {{
-    background: rgba(12, 18, 34, 0.86);
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 14px;
 }}
 
 .stitch-arch-stage {{
     align-items: center;
     background:
-        radial-gradient(circle at 50% 28%, rgba(124, 58, 237, 0.20), transparent 28%),
-        linear-gradient(180deg, rgba(18, 26, 45, 0.82), rgba(7, 11, 22, 0.92));
+        linear-gradient(90deg, rgba(5, 150, 105, 0.08), transparent),
+        var(--cia-surface);
     border: 1px solid var(--cia-border);
-    border-radius: 14px;
+    border-radius: 4px;
     display: grid;
     gap: 24px;
     grid-template-columns: repeat(4, 1fr);
@@ -618,26 +775,26 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
 }}
 
 .stitch-arch-node {{
-    background: rgba(18, 26, 45, 0.86);
-    border: 1px solid rgba(34, 211, 238, 0.26);
-    border-radius: 16px;
-    box-shadow: 0 0 34px rgba(34, 211, 238, 0.13);
+    background: #FFFFFF;
+    border: 1px solid var(--cia-border);
+    border-top: 4px solid var(--cia-primary);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     padding: 18px 12px;
     text-align: center;
-    transform: perspective(500px) rotateX(8deg);
 }}
 
 .stitch-finding-row {{
-    background: rgba(12, 18, 34, 0.92);
+    background: var(--cia-surface);
     border: 1px solid var(--cia-border);
     border-left: 3px solid var(--cia-danger);
-    border-radius: 10px;
+    border-radius: 4px;
     margin-bottom: 10px;
     padding: 14px;
 }}
 
 .stitch-step-line {{
-    border-left: 1px solid rgba(34, 211, 238, 0.36);
+    border-left: 1px solid rgba(5, 150, 105, 0.30);
     margin-left: 12px;
     padding-left: 18px;
 }}
@@ -686,9 +843,9 @@ def page_header(title: str, subtitle: str = "", icon: str = "") -> str:
     </div>
     <div style="
         align-items:center;
-        background:{t['gradient_cool']};
-        border-radius:10px;
-        box-shadow:0 0 24px {t['accent_glow']};
+        background:#111827;
+        border-radius:4px;
+        box-shadow:none;
         color:white;
         display:flex;
         font-size:18px;
@@ -737,13 +894,13 @@ def repo_card(name: str, files: int, chunks: int, color: str = "#6366F1") -> str
 <div style="
     background:{t['surface']};
     border:1px solid {t['border']};
-    border-radius:14px;
+    border-left:4px solid {color};
+    border-radius:4px;
     cursor:pointer;
     overflow:hidden;
     transition:all 0.25s ease;
-" onmouseover="this.style.borderColor='{color}';this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 30px {glow}'"
-  onmouseout="this.style.borderColor='{t['border']}';this.style.transform='translateY(0)';this.style.boxShadow='none'">
-    <div style="height:4px;background:linear-gradient(90deg, {color}, {t['accent']});"></div>
+" onmouseover="this.style.borderColor='{color}';this.style.boxShadow='0 0 0 3px {glow}'"
+  onmouseout="this.style.borderColor='{t['border']}';this.style.boxShadow='none'">
     <div style="padding:20px;">
         <div style="
             color:{t['text']};
@@ -788,7 +945,7 @@ def source_card(
 <div style="
     background:{t['surface']};
     border:1px solid {t['border']};
-    border-radius:12px;
+    border-radius:4px;
     margin-bottom:12px;
     overflow:hidden;
     transition:border-color 0.2s ease;
@@ -859,8 +1016,8 @@ def chat_bubble_ai(message: str, chunks_used: int = 0, model: str = "") -> str:
 <div style="display:flex;gap:12px;justify-content:flex-start;margin:8px 0;">
     <div style="
         align-items:center;
-        background:{t['gradient_primary']};
-        border-radius:8px;
+        background:#111827;
+        border-radius:4px;
         display:flex;
         font-size:16px;
         height:32px;

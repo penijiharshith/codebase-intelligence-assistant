@@ -15,7 +15,7 @@ def import_repo(base_url: str, repo_url: str) -> dict[str, Any]:
     return request_json(
         "POST",
         base_url,
-        "/api/import-repo",
+        "/api/import",
         json={"repo_url": repo_url},
         timeout=120,
     )

@@ -1,46 +1,91 @@
 # Codebase Intelligence Assistant
+Codebase Intelligence Assistant imports GitHub repositories, indexes source chunks in ChromaDB, and provides local Ollama-powered code search, chat, architecture, README, bug, security, setup, and citation workflows.
 
-FastAPI and Streamlit app for importing repositories, indexing code chunks, searching semantically, and chatting with cited code sources.
+## Features
+- Import a GitHub repository URL and reuse existing local clones.
+- Index repository files into chunks with configurable chunk size and overlap.
+- Semantic code search over indexed chunks.
+- Chat answers grounded in retrieved code chunks and citations.
+- Architecture summaries, generated README content, setup guides, bug reports, and security scans.
+- Citation listing, deletion, and export in JSON, CSV, or TXT formats.
+- Streamlit frontend with pages for repositories, files, chat, search, citations, architecture, README, bug finder, security, and setup guide.
 
-## Backend
+## Indexing a Repo
+1. Call `POST /api/import` with a GitHub repository URL, or use the Repositories page in the Streamlit UI.
+2. The backend validates the GitHub URL, clones or reuses the repository under `backend/repos/`, counts readable files, and immediately indexes it.
+3. Indexing reads valid source files, chunks them with `CHUNK_SIZE` and `CHUNK_OVERLAP`, and stores embeddings in ChromaDB at `CHROMA_DB_PATH`.
+4. Later search, chat, architecture, README, bug, security, setup, and citation endpoints read from the indexed ChromaDB collection by repository name.
 
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+## Tech Stack
+- Language: Python 3.11+
+- Framework: FastAPI backend, Streamlit frontend
+- Database: ChromaDB vector store
+- Ollama model: `qwen2.5-coder:7b`
 
-## Frontend
+## Prerequisites
+- Python 3.11 or newer
+- Git
+- Ollama running locally
+- `ollama pull qwen2.5-coder:7b`
 
-From the project root:
+## Setup
+1. `git clone <repo> && cd codebase-intelligence-assistant`
+2. `cp .env.example .env` - fill in your values
+3. `cd backend && cp .env.example .env && pip install -r requirements.txt`
+4. `ollama serve`
+5. Start the backend: `uvicorn app.main:app --reload`
+6. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
 
-```bash
-pip install -r frontend/requirements.txt
-streamlit run frontend/app.py
-```
+## Environment Variables
+| Variable | Required | Description |
+|---|---|---|
+| `OLLAMA_HOST` | Yes | Local Ollama server URL, usually `http://localhost:11434`. |
+| `OLLAMA_MODEL` | Yes | Local Ollama model used for chat and generated reports. |
 
-The frontend reads `BACKEND_URL` from `frontend/.env`.
+Backend also supports optional tuning values in `backend/.env.example`: `EMBEDDING_MODEL`, `CHROMA_DB_PATH`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K_DEFAULT`, `LLM_TEMPERATURE`, and `LLM_TIMEOUT_SECONDS`.
 
-## Citations
+## Project Structure
+- `codebase-intelligence-assistant/pyrightconfig.json` - Python type-checking configuration.
+- `codebase-intelligence-assistant/frontend/` - Streamlit application.
+- `codebase-intelligence-assistant/frontend/app.py` - Streamlit navigation shell.
+- `codebase-intelligence-assistant/frontend/api_client.py` - Frontend HTTP client for backend routes.
+- `codebase-intelligence-assistant/frontend/pages/` - Streamlit feature pages.
+- `codebase-intelligence-assistant/backend/` - FastAPI backend.
+- `codebase-intelligence-assistant/backend/app/` - Backend routes and services.
+- `codebase-intelligence-assistant/backend/requirements.txt` - Backend Python dependencies.
+- `codebase-intelligence-assistant/backend/tests/` - Backend tests.
+- `codebase-intelligence-assistant/scripts/` - Helper scripts.
+- `codebase-intelligence-assistant/.env.example` - Project-level environment template.
+- `codebase-intelligence-assistant/.gitignore` - Git ignore rules.
+- `codebase-intelligence-assistant/LICENSE` - MIT license.
 
-The Streamlit app includes a Citations page that tracks sources from Chat and Search during the current session. It supports grouped citation history, JSON/CSV export, copy buttons, and backend export through `POST /api/citations-export`.
+## API Endpoints
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | Backend health check. |
+| POST | `/api/import` | Clone or reuse a GitHub repo and index it. |
+| POST | `/api/index-repo` | Re-index an already imported repository. |
+| GET | `/api/repos` | List imported repositories and index status. |
+| POST | `/api/repos/{repo_name}/delete` | Delete an imported repository by name. |
+| DELETE | `/api/repos/{id}` | Delete a repository for the React-compatible route shape. |
+| GET | `/api/repos/{id}/files` | List files for a repository. |
+| POST | `/api/search` | Search indexed chunks. |
+| POST | `/api/chat` | Ask questions about indexed code. |
+| POST | `/api/architecture-summary` | Generate an architecture summary. |
+| POST | `/api/architecture` | React-compatible architecture summary endpoint. |
+| POST | `/api/generate-readme` | Generate README content for an indexed repo. |
+| POST | `/api/readme` | React-compatible README generation endpoint. |
+| POST | `/api/export-readme` | Export generated README content. |
+| POST | `/api/setup-guide` | Generate setup instructions. |
+| POST | `/api/setup` | React-compatible setup guide endpoint. |
+| POST | `/api/find-bugs` | Analyze indexed chunks for likely bugs. |
+| POST | `/api/bugs` | React-compatible bug analysis endpoint. |
+| POST | `/api/security-scan` | Run a security scan over indexed code. |
+| POST | `/api/security` | React-compatible security scan endpoint. |
+| GET | `/api/citations` | List stored chunk citations. |
+| DELETE | `/api/citations/{id}` | Delete one citation. |
+| GET | `/api/citations/export` | Export citations for React-compatible clients. |
+| POST | `/api/citations-export` | Export selected citations. |
 
-## Architecture Summary
-
-The Architecture page generates a cached AI summary for indexed repositories, including frontend/backend framework detection, API style, database/auth signals, main data flow, architecture patterns, key files, Markdown copy, and PDF export.
-
-## README Generator
-
-The README page generates project documentation from indexed code, architecture summaries, dependencies, environment variables, setup hints, and detected API routes. It supports comprehensive, quick-start, and API-focused templates, plus Markdown/HTML downloads and saving `GENERATED_README.md` back into the cloned repository.
-
-## Bug Finder
-
-The Bug Finder page scans indexed repositories for likely bugs, groups findings by severity, links each issue back to the File Browser, and exports bug reports as JSON or CSV.
-
-## Security Scanner
-
-The Security page scans indexed code and repository config files for hardcoded secrets, injection risks, authentication issues, CORS problems, vulnerable dependency signals, and related OWASP-style findings. It includes severity grouping, CWE links, risk scoring, and JSON/PDF report export.
-
-## Setup Guide
-
-The Setup Guide page generates step-by-step installation and configuration instructions from detected frameworks, dependency files, env vars, Docker/Makefile signals, startup commands, and architecture context. It includes Quick Start, Full Guide, and interactive Checklist views with copyable commands and PDF export.
+## License
+MIT

@@ -16,7 +16,7 @@ with st.container(border=True):
     st.markdown(
         """
         <div class="stitch-kicker">Import Repository</div>
-        <div style="color:#F8FAFC;font-size:15px;font-weight:700;margin:2px 0 10px;">
+        <div style="color:#191C1D;font-size:15px;font-weight:700;margin:2px 0 10px;">
             Connect a GitHub repository and build the searchable code graph.
         </div>
         """,
@@ -41,22 +41,22 @@ with st.container(border=True):
             <div class="stitch-pipeline">
                 <div class="stitch-pipeline-node">
                     <div class="stitch-pipeline-icon">GH</div>
-                    <div style="color:#F8FAFC;font-weight:700;">GitHub Node</div>
+                    <div style="color:#191C1D;font-weight:700;">GitHub Node</div>
                     <div class="stitch-mini-label">Connected, fetching...</div>
                 </div>
                 <div class="stitch-pipeline-node">
                     <div class="stitch-pipeline-icon">CH</div>
-                    <div style="color:#F8FAFC;font-weight:700;">File Chunks</div>
+                    <div style="color:#191C1D;font-weight:700;">File Chunks</div>
                     <div class="stitch-mini-label">Processing code files</div>
                 </div>
                 <div class="stitch-pipeline-node">
                     <div class="stitch-pipeline-icon">VE</div>
-                    <div style="color:#F8FAFC;font-weight:700;">Vector Embeddings</div>
+                    <div style="color:#191C1D;font-weight:700;">Vector Embeddings</div>
                     <div class="stitch-mini-label">Indexing semantic memory</div>
                 </div>
                 <div class="stitch-pipeline-node">
                     <div class="stitch-pipeline-icon">AI</div>
-                    <div style="color:#F8FAFC;font-weight:700;">Search/Chat</div>
+                    <div style="color:#191C1D;font-weight:700;">Search/Chat</div>
                     <div class="stitch-mini-label">Ready for answers</div>
                 </div>
             </div>
@@ -123,9 +123,9 @@ else:
                 <div class="muted">Repo</div>
                 <div class="muted">Status</div>
                 <div class="muted">Time</div>
-                <div style="color:#A7B4C8;">No repository imported yet</div>
-                <div style="color:#6B7A90;">Waiting</div>
-                <div style="color:#6B7A90;">--</div>
+                <div style="color:#6B7280;">No repository imported yet</div>
+                <div style="color:#6B7280;">Waiting</div>
+                <div style="color:#6B7280;">--</div>
             </div>
         </div>
         """,

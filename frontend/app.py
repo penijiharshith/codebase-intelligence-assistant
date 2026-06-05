@@ -54,9 +54,9 @@ with st.sidebar:
             <div style="align-items:center;display:flex;gap:10px;">
                 <div style="
                     align-items:center;
-                    background:linear-gradient(135deg,#22D3EE,#7C3AED);
-                    border-radius:10px;
-                    box-shadow:0 0 24px rgba(34,211,238,0.18);
+                    background:#059669;
+                    border-radius:4px;
+                    box-shadow:none;
                     color:white;
                     display:flex;
                     font-size:16px;
@@ -66,8 +66,8 @@ with st.sidebar:
                     width:34px;
                 ">C</div>
                 <div>
-                    <div style="font-size:12px;font-weight:800;color:#F8FAFC;line-height:1.2;">Codebase</div>
-                    <div style="font-size:10px;color:#A7B4C8;line-height:1.2;">Intelligence Assistant</div>
+                    <div style="font-size:12px;font-weight:800;color:#111827;line-height:1.2;">Codebase</div>
+                    <div style="font-size:10px;color:#6B7280;line-height:1.2;">Intelligence Assistant</div>
                 </div>
             </div>
         </div>
@@ -81,9 +81,9 @@ with st.sidebar:
         f"""
         <div style="
             align-items:center;
-            background:#0E1424;
-            border:1px solid #22304A;
-            border-radius:8px;
+            background:#FFFFFF;
+            border:1px solid #E5E7EB;
+            border-radius:4px;
             display:flex;
             gap:8px;
             margin:4px 4px 16px;
@@ -97,7 +97,7 @@ with st.sidebar:
                 height:8px;
                 width:8px;
             "></span>
-            <span style="color:#A7B4C8;font-size:12px;font-weight:600;">{status_text}</span>
+            <span style="color:#3D4A42;font-size:12px;font-weight:600;">{status_text}</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -106,10 +106,10 @@ with st.sidebar:
     st.markdown(
         """
         <div style="
-            color:#64748B;
+            color:#059669;
             font-size:11px;
-            font-weight:600;
-            letter-spacing:0;
+            font-weight:700;
+            letter-spacing:0.08em;
             margin-bottom:8px;
             padding:0 8px;
             text-transform:uppercase;

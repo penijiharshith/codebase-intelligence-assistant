@@ -121,7 +121,7 @@ def difficulty_badge(difficulty: str) -> str:
     label = html.escape(normalized.title())
 
     return (
-        f'<span style="background:{color}24;border:1px solid {color}55;'
+        f'<span class="cia-badge" style="background:{color}24;border:1px solid {color}55;'
         f'color:{color};border-radius:20px;'
         "display:inline-block;font-size:0.8rem;font-weight:700;"
         f'padding:0.18rem 0.5rem;">{label}</span>'
