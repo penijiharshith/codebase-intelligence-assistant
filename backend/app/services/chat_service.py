@@ -2,17 +2,18 @@ import logging
 import os
 from typing import Any
 
-import ollama
+from groq import Groq
 
 from app.services.search_service import MAX_TOP_K, search_chunks
 
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_LLM_PROVIDER = "ollama"
-DEFAULT_LLM_MODEL = "qwen2.5-coder:7b"
+_groq = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+DEFAULT_LLM_PROVIDER = "groq"
+DEFAULT_LLM_MODEL = "llama-3.3-70b-versatile"
 DEFAULT_LLM_TEMPERATURE = 0.3
-DEFAULT_OLLAMA_HOST = "http://localhost:11434"
 DEFAULT_LLM_TIMEOUT_SECONDS = 180.0
 
 SYSTEM_PROMPT = """
@@ -146,7 +147,7 @@ def build_sources(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def get_llm_settings() -> tuple[str, str, float]:
     """Read LLM provider settings from environment variables."""
     provider = DEFAULT_LLM_PROVIDER
-    model = os.getenv("OLLAMA_MODEL", DEFAULT_LLM_MODEL).strip()
+    model = os.getenv("GROQ_MODEL", DEFAULT_LLM_MODEL).strip()
     temperature = _get_float_env("LLM_TEMPERATURE", DEFAULT_LLM_TEMPERATURE)
 
     return provider, model, temperature
@@ -181,11 +182,11 @@ def generate_llm_text(
     request_label: str,
     response_format: dict[str, str] | None = None,
 ) -> str:
-    """Generate text with the local Ollama model."""
-    if provider != "ollama":
-        raise LLMConfigurationError("Only local Ollama is supported.")
+    """Generate text with the configured Groq model."""
+    if provider != "groq":
+        raise LLMConfigurationError("Only Groq is supported.")
 
-    return _generate_ollama_text(
+    return _generate_groq_text(
         model=model,
         temperature=temperature,
         system_prompt=system_prompt,
@@ -195,7 +196,7 @@ def generate_llm_text(
     )
 
 
-def _generate_ollama_text(
+def _generate_groq_text(
     model: str,
     temperature: float,
     system_prompt: str,
@@ -203,18 +204,15 @@ def _generate_ollama_text(
     request_label: str,
     response_format: dict[str, str] | None = None,
 ) -> str:
-    host = os.getenv("OLLAMA_HOST", DEFAULT_OLLAMA_HOST).strip()
-
     try:
-        client = ollama.Client(host=host, timeout=_get_llm_timeout_seconds())
         request_kwargs: dict[str, Any] = {
-            "options": {"temperature": temperature},
+            "temperature": temperature,
         }
 
         if response_format:
-            request_kwargs["format"] = "json"
+            request_kwargs["response_format"] = {"type": "json_object"}
 
-        response = client.chat(
+        response = _groq.chat.completions.create(
             model=model,
             messages=[
                 {"role": "system", "content": system_prompt},
@@ -222,13 +220,12 @@ def _generate_ollama_text(
             ],
             **request_kwargs,
         )
-        response_text = response["message"]["content"]
+        response_text = response.choices[0].message.content
     except Exception as error:
         raise LLMAPIError(
-            "Ollama "
-            f"{request_label} request failed. Make sure Ollama is running on "
-            f"{host}, OLLAMA_HOST is correct, and the configured OLLAMA_MODEL "
-            "is pulled locally."
+            "Groq "
+            f"{request_label} request failed. Make sure GROQ_API_KEY is set "
+            "and the configured GROQ_MODEL is available."
         ) from error
 
     return _clean_llm_text(response_text)

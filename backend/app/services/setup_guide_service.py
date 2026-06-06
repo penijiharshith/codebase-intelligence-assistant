@@ -785,7 +785,7 @@ def detect_external_services(chunks: list[dict]) -> list[dict[str, str]]:
         "PostgreSQL": ["postgres", "postgresql", "psycopg"],
         "MongoDB": ["mongodb", "mongoose", "pymongo"],
         "Firebase": ["firebase", "firestore"],
-        "Local AI runtime": ["ollama", "ollama_model", "ollama_host"],
+        "Groq AI service": ["groq", "groq_api_key", "groq_model"],
     }
     services = []
 

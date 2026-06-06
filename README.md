@@ -1,5 +1,5 @@
 # Codebase Intelligence Assistant
-Codebase Intelligence Assistant imports GitHub repositories, indexes source chunks in ChromaDB, and provides local Ollama-powered code search, chat, architecture, README, bug, security, setup, and citation workflows.
+Codebase Intelligence Assistant imports GitHub repositories, indexes source chunks in ChromaDB, and provides Groq-powered code search, chat, architecture, README, bug, security, setup, and citation workflows.
 
 ## Features
 - Import a GitHub repository URL and reuse existing local clones.
@@ -20,27 +20,27 @@ Codebase Intelligence Assistant imports GitHub repositories, indexes source chun
 - Language: Python 3.11+
 - Framework: FastAPI backend, Streamlit frontend
 - Database: ChromaDB vector store
-- Ollama model: `qwen2.5-coder:7b`
+- AI: Groq API (`llama-3.3-70b-versatile`)
 
 ## Prerequisites
 - Python 3.11 or newer
 - Git
-- Ollama running locally
-- `ollama pull qwen2.5-coder:7b`
+- Free Groq API key - get one at https://console.groq.com (no credit card needed)
 
 ## Setup
 1. `git clone <repo> && cd codebase-intelligence-assistant`
 2. `cp .env.example .env` - fill in your values
 3. `cd backend && cp .env.example .env && pip install -r requirements.txt`
-4. `ollama serve`
-5. Start the backend: `uvicorn app.main:app --reload`
-6. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
+4. Get free Groq API key at https://console.groq.com
+5. Add to your `.env` file: `GROQ_API_KEY=your_key_here`
+6. Start the backend: `uvicorn app.main:app --reload`
+7. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
 
 ## Environment Variables
 | Variable | Required | Description |
 |---|---|---|
-| `OLLAMA_HOST` | Yes | Local Ollama server URL, usually `http://localhost:11434`. |
-| `OLLAMA_MODEL` | Yes | Local Ollama model used for chat and generated reports. |
+| `GROQ_API_KEY` | Required | Free API key from console.groq.com |
+| `GROQ_MODEL` | Optional | Default: llama-3.3-70b-versatile |
 
 Backend also supports optional tuning values in `backend/.env.example`: `EMBEDDING_MODEL`, `CHROMA_DB_PATH`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K_DEFAULT`, `LLM_TEMPERATURE`, and `LLM_TIMEOUT_SECONDS`.
 

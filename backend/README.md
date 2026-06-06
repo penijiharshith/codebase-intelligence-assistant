@@ -1,6 +1,6 @@
 # Codebase Intelligence Assistant Backend
 
-FastAPI backend for importing GitHub repositories, indexing source chunks in ChromaDB, and serving local Ollama-powered code analysis features.
+FastAPI backend for importing GitHub repositories, indexing source chunks in ChromaDB, and serving Groq-powered code analysis features.
 
 ## Setup
 
@@ -10,9 +10,13 @@ python -m venv venv
 source venv/bin/activate
 cp .env.example .env
 pip install -r requirements.txt
-ollama serve
-ollama pull qwen2.5-coder:7b
 uvicorn app.main:app --reload
+```
+
+Get a free Groq API key at https://console.groq.com, then add it to `.env`:
+
+```env
+GROQ_API_KEY=your_key_here
 ```
 
 The API runs at `http://127.0.0.1:8000`.
@@ -22,8 +26,13 @@ The API runs at `http://127.0.0.1:8000`.
 Required values:
 
 ```env
-OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
+GROQ_API_KEY=your_key_here
+```
+
+Optional values:
+
+```env
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 Optional indexing and generation settings are documented in `.env.example`.
