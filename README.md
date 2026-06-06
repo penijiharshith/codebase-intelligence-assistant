@@ -32,17 +32,21 @@ Codebase Intelligence Assistant imports GitHub repositories, indexes source chun
 2. `cp .env.example .env` - fill in your values
 3. `cd backend && cp .env.example .env && pip install -r requirements.txt`
 4. Get free Groq API key at https://console.groq.com
-5. Add to your `.env` file: `GROQ_API_KEY=your_key_here`
-6. Start the backend: `uvicorn app.main:app --reload`
-7. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
+5. Add to `backend/.env`: `GROQ_API_KEY=your_key_here`
+6. Add a local API key to `backend/.env`: `CODEBASE_API_KEY=replace-with-your-local-key`
+7. Start the backend: `uvicorn app.main:app --reload`
+8. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
 
 ## Environment Variables
 | Variable | Required | Description |
 |---|---|---|
+| `CODEBASE_API_KEY` | Required | Local API key required in the `X-API-Key` header for `/api/*` routes. |
 | `GROQ_API_KEY` | Required | Free API key from console.groq.com |
 | `GROQ_MODEL` | Optional | Default: llama-3.3-70b-versatile |
 
 Backend also supports optional tuning values in `backend/.env.example`: `EMBEDDING_MODEL`, `CHROMA_DB_PATH`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K_DEFAULT`, `LLM_TEMPERATURE`, and `LLM_TIMEOUT_SECONDS`.
+
+The Streamlit app loads `backend/.env` on startup, so local UI requests automatically send `CODEBASE_API_KEY` as `X-API-Key`. Direct API calls to `/api/*` must include the same header; `GET /health` remains public.
 
 ## Project Structure
 - `codebase-intelligence-assistant/pyrightconfig.json` - Python type-checking configuration.

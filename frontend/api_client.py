@@ -1,3 +1,4 @@
+import os
 from typing import Any
 
 import requests
@@ -229,9 +230,16 @@ def request_json(
     timeout: int = 30,
 ) -> dict[str, Any]:
     url = f"{base_url.rstrip('/')}{path}"
+    headers = _build_headers(path)
 
     try:
-        response = requests.request(method, url, json=json, timeout=timeout)
+        response = requests.request(
+            method,
+            url,
+            headers=headers,
+            json=json,
+            timeout=timeout,
+        )
     except requests.RequestException as error:
         raise APIError(f"Could not connect to backend at {base_url}.") from error
 
@@ -256,3 +264,10 @@ def _extract_error_message(response: requests.Response) -> str:
         return detail
 
     return f"Request failed with status {response.status_code}."
+
+
+def _build_headers(path: str) -> dict[str, str]:
+    if not path.startswith("/api/"):
+        return {}
+
+    return {"X-API-Key": os.getenv("CODEBASE_API_KEY", "")}

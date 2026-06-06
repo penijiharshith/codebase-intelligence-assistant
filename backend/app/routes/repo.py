@@ -1,9 +1,10 @@
 import json
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 
+from app.security import require_api_key
 from app.services.architecture_service import (
     ArchitectureNotIndexedError,
     ArchitectureServiceError,
@@ -64,7 +65,11 @@ from app.services.vector_store import (
 )
 
 
-router = APIRouter(prefix="/api", tags=["repositories"])
+router = APIRouter(
+    prefix="/api",
+    tags=["repositories"],
+    dependencies=[Depends(require_api_key)],
+)
 
 
 class ImportRepoRequest(BaseModel):
