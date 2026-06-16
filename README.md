@@ -1,95 +1,210 @@
 # Codebase Intelligence Assistant
-Codebase Intelligence Assistant imports GitHub repositories, indexes source chunks in ChromaDB, and provides Groq-powered code search, chat, architecture, README, bug, security, setup, and citation workflows.
 
-## Features
-- Import a GitHub repository URL and reuse existing local clones.
-- Index repository files into chunks with configurable chunk size and overlap.
-- Semantic code search over indexed chunks.
-- Chat answers grounded in retrieved code chunks and citations.
-- Architecture summaries, generated README content, setup guides, bug reports, and security scans.
-- Citation listing, deletion, and export in JSON, CSV, or TXT formats.
-- Streamlit frontend with pages for repositories, files, chat, search, citations, architecture, README, bug finder, security, and setup guide.
+AI codebase understanding assistant that imports GitHub repositories, indexes source files into ChromaDB, and lets users search, chat, inspect architecture, generate README/setup guidance, and review bugs or security concerns with citations.
 
-## Indexing a Repo
-1. Call `POST /api/import` with a GitHub repository URL, or use the Repositories page in the Streamlit UI.
-2. The backend validates the GitHub URL, clones or reuses the repository under `backend/repos/`, counts readable files, and immediately indexes it.
-3. Indexing reads valid source files, chunks them with `CHUNK_SIZE` and `CHUNK_OVERLAP`, and stores embeddings in ChromaDB at `CHROMA_DB_PATH`.
-4. Later search, chat, architecture, README, bug, security, setup, and citation endpoints read from the indexed ChromaDB collection by repository name.
+## Problem
+
+Large codebases are hard to understand quickly. Developers often need to answer questions like where a feature lives, how modules connect, what setup steps are required, and which files are relevant before they can safely make changes.
+
+## Solution
+
+Codebase Intelligence Assistant provides a FastAPI backend and Streamlit UI for repository import, chunking, vector indexing, semantic search, and Groq-backed code intelligence workflows. Answers are grounded in indexed chunks and include citation metadata so users can trace results back to files and line ranges.
+
+## Key Features
+
+- Import a GitHub repository URL and clone or reuse a local copy.
+- Index readable source files into configurable chunks.
+- Store embeddings in ChromaDB using a configurable local path.
+- Semantic code search over indexed repositories.
+- Chat with repository context and source citations.
+- Architecture summary generation.
+- README generation and export.
+- Setup guide generation.
+- Bug-finder and security-scan helper routes.
+- Citation listing, deletion, and export as JSON, CSV, or TXT.
+- Streamlit frontend pages for home, repositories, files, chat, search, citations, architecture, README, bug finder, security, and setup guide.
+- API-key protection for `/api/*` routes with public `/health`.
 
 ## Tech Stack
-- Language: Python 3.11+
-- Framework: FastAPI backend, Streamlit frontend
-- Database: ChromaDB vector store
-- AI: Groq API (`llama-3.3-70b-versatile`)
 
-## Prerequisites
-- Python 3.11 or newer
-- Git
-- Free Groq API key - get one at https://console.groq.com (no credit card needed)
+- **Backend:** Python 3.11+, FastAPI, Pydantic
+- **Frontend:** Streamlit
+- **Vector database:** ChromaDB
+- **Repository import:** GitPython
+- **AI:** Groq API with `llama-3.3-70b-versatile`
+- **Embeddings:** `sentence-transformers` default model from `.env.example`
+- **Testing:** Backend pytest tests for API-key auth and architecture detection
+
+## Architecture and Workflow
+
+1. The user imports a GitHub repository through the Streamlit UI or `POST /api/import`.
+2. The backend validates the URL, clones or reuses the repository under `backend/repos/`, and reads supported files.
+3. Files are chunked using `CHUNK_SIZE` and `CHUNK_OVERLAP`.
+4. Embeddings are stored in ChromaDB at `CHROMA_DB_PATH`.
+5. Search, chat, architecture, README, setup, bug, security, and citation routes retrieve indexed chunks.
+6. The Streamlit frontend calls the FastAPI backend with `CODEBASE_API_KEY`.
 
 ## Setup
-1. `git clone <repo> && cd codebase-intelligence-assistant`
-2. `cp .env.example .env` - fill in your values
-3. `cd backend && cp .env.example .env && pip install -r requirements.txt`
-4. Get free Groq API key at https://console.groq.com
-5. Add to `backend/.env`: `GROQ_API_KEY=your_key_here`
-6. Add a local API key to `backend/.env`: `CODEBASE_API_KEY=replace-with-your-local-key`
-7. Start the backend: `uvicorn app.main:app --reload`
-8. In another terminal: `cd codebase-intelligence-assistant/frontend && cp .env.example .env && pip install -r requirements.txt && streamlit run app.py`
+
+```bash
+git clone <repo-url>
+cd codebase-intelligence-assistant
+cp .env.example .env
+```
+
+Backend:
+
+```bash
+cd backend
+cp .env.example .env
+pip install -r requirements.txt
+```
+
+Frontend:
+
+```bash
+cd ../frontend
+cp .env.example .env
+pip install -r requirements.txt
+```
 
 ## Environment Variables
-| Variable | Required | Description |
-|---|---|---|
-| `CODEBASE_API_KEY` | Required | Local API key required in the `X-API-Key` header for `/api/*` routes. |
-| `GROQ_API_KEY` | Required | Free API key from console.groq.com |
-| `GROQ_MODEL` | Optional | Default: llama-3.3-70b-versatile |
 
-Backend also supports optional tuning values in `backend/.env.example`: `EMBEDDING_MODEL`, `CHROMA_DB_PATH`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K_DEFAULT`, `LLM_TEMPERATURE`, and `LLM_TIMEOUT_SECONDS`.
+Backend variables from `backend/.env.example`:
 
-The Streamlit app loads `backend/.env` on startup, so local UI requests automatically send `CODEBASE_API_KEY` as `X-API-Key`. Direct API calls to `/api/*` must include the same header; `GET /health` remains public.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `CODEBASE_API_KEY` | Yes | Local API key required in the `X-API-Key` header for `/api/*` routes. |
+| `GROQ_API_KEY` | Yes | Groq API key for chat, summaries, README, setup, bug, and security helpers. |
+| `GROQ_MODEL` | Optional | Groq model name. |
+| `EMBEDDING_MODEL` | Optional | Sentence-transformers embedding model. |
+| `CHROMA_DB_PATH` | Optional | Local ChromaDB storage path. |
+| `CHUNK_SIZE` | Optional | Source chunk size. |
+| `CHUNK_OVERLAP` | Optional | Overlap between chunks. |
+| `TOP_K_DEFAULT` | Optional | Default retrieval count. |
+| `LLM_TEMPERATURE` | Optional | Model temperature for generated responses. |
+| `LLM_TIMEOUT_SECONDS` | Optional | Timeout for LLM calls. |
+
+The Streamlit frontend has its own `.env.example`; set the same `CODEBASE_API_KEY` there so local UI requests can call protected `/api/*` routes.
+
+## Run Locally
+
+Start the backend:
+
+```bash
+cd backend
+uvicorn app.main:app --reload
+```
+
+Start the frontend in a second terminal:
+
+```bash
+cd frontend
+streamlit run app.py
+```
+
+Open the Streamlit URL shown in the terminal.
+
+## Verification
+
+```bash
+python -m compileall .
+pytest backend/tests
+```
+
+Run `pytest` only when it is already available in your Python environment.
 
 ## Project Structure
-- `codebase-intelligence-assistant/pyrightconfig.json` - Python type-checking configuration.
-- `codebase-intelligence-assistant/frontend/` - Streamlit application.
-- `codebase-intelligence-assistant/frontend/app.py` - Streamlit navigation shell.
-- `codebase-intelligence-assistant/frontend/api_client.py` - Frontend HTTP client for backend routes.
-- `codebase-intelligence-assistant/frontend/pages/` - Streamlit feature pages.
-- `codebase-intelligence-assistant/backend/` - FastAPI backend.
-- `codebase-intelligence-assistant/backend/app/` - Backend routes and services.
-- `codebase-intelligence-assistant/backend/requirements.txt` - Backend Python dependencies.
-- `codebase-intelligence-assistant/backend/tests/` - Backend tests.
-- `codebase-intelligence-assistant/scripts/` - Helper scripts.
-- `codebase-intelligence-assistant/.env.example` - Project-level environment template.
-- `codebase-intelligence-assistant/.gitignore` - Git ignore rules.
-- `codebase-intelligence-assistant/LICENSE` - MIT license.
 
-## API Endpoints
-| Method | Path | Description |
-|---|---|---|
-| GET | `/health` | Backend health check. |
-| POST | `/api/import` | Clone or reuse a GitHub repo and index it. |
-| POST | `/api/index-repo` | Re-index an already imported repository. |
-| GET | `/api/repos` | List imported repositories and index status. |
-| POST | `/api/repos/{repo_name}/delete` | Delete an imported repository by name. |
-| DELETE | `/api/repos/{id}` | Delete a repository for the React-compatible route shape. |
-| GET | `/api/repos/{id}/files` | List files for a repository. |
-| POST | `/api/search` | Search indexed chunks. |
-| POST | `/api/chat` | Ask questions about indexed code. |
-| POST | `/api/architecture-summary` | Generate an architecture summary. |
-| POST | `/api/architecture` | React-compatible architecture summary endpoint. |
-| POST | `/api/generate-readme` | Generate README content for an indexed repo. |
-| POST | `/api/readme` | React-compatible README generation endpoint. |
-| POST | `/api/export-readme` | Export generated README content. |
-| POST | `/api/setup-guide` | Generate setup instructions. |
-| POST | `/api/setup` | React-compatible setup guide endpoint. |
-| POST | `/api/find-bugs` | Analyze indexed chunks for likely bugs. |
-| POST | `/api/bugs` | React-compatible bug analysis endpoint. |
-| POST | `/api/security-scan` | Run a security scan over indexed code. |
-| POST | `/api/security` | React-compatible security scan endpoint. |
-| GET | `/api/citations` | List stored chunk citations. |
-| DELETE | `/api/citations/{id}` | Delete one citation. |
-| GET | `/api/citations/export` | Export citations for React-compatible clients. |
-| POST | `/api/citations-export` | Export selected citations. |
+```text
+backend/app/main.py              FastAPI app setup
+backend/app/routes/              Health and repository intelligence routes
+backend/app/services/            Import, indexing, search, chat, README, setup, bug, and security services
+backend/app/security.py          API-key dependency
+backend/tests/                   Backend tests
+frontend/app.py                  Streamlit navigation shell
+frontend/pages/                  Streamlit feature pages
+frontend/components/             Display components for results
+frontend/api_client.py           Backend API client
+```
+
+## API Routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Public backend health check. |
+| `POST` | `/api/import` | Import and index a GitHub repository. |
+| `POST` | `/api/index-repo` | Re-index an imported repository. |
+| `GET` | `/api/repos` | List imported repositories and index status. |
+| `POST` | `/api/repos/{repo_name}/delete` | Delete an imported repository by name. |
+| `DELETE` | `/api/repos/{id}` | Delete a repository through the React-compatible route shape. |
+| `GET` | `/api/repos/{id}/files` | List files for a repository. |
+| `POST` | `/api/search` | Search indexed chunks. |
+| `POST` | `/api/chat` | Ask questions about indexed code. |
+| `POST` | `/api/architecture-summary` | Generate an architecture summary. |
+| `POST` | `/api/architecture` | React-compatible architecture summary endpoint. |
+| `POST` | `/api/generate-readme` | Generate README content. |
+| `POST` | `/api/readme` | React-compatible README endpoint. |
+| `POST` | `/api/export-readme` | Export generated README content. |
+| `POST` | `/api/setup-guide` | Generate setup instructions. |
+| `POST` | `/api/setup` | React-compatible setup endpoint. |
+| `POST` | `/api/find-bugs` | Analyze indexed chunks for likely bugs. |
+| `POST` | `/api/bugs` | React-compatible bug endpoint. |
+| `POST` | `/api/security-scan` | Run a security scan over indexed code. |
+| `POST` | `/api/security` | React-compatible security endpoint. |
+| `GET` | `/api/citations` | List chunk citations. |
+| `DELETE` | `/api/citations/{id}` | Delete one citation. |
+| `GET` | `/api/citations/export` | Export citations for React-compatible clients. |
+| `POST` | `/api/citations-export` | Export selected citations. |
+
+## Screenshots and Demo
+
+Screenshots are not committed yet. Recommended additions:
+
+- Repository import page after indexing a repo.
+- Search results with file and line citations.
+- Chat answer showing cited source chunks.
+- Architecture summary page.
+
+## Challenges Solved
+
+- Turning arbitrary repositories into searchable source chunks.
+- Keeping LLM answers grounded with citation metadata.
+- Separating import, file reading, chunking, vector storage, and generation services.
+- Protecting API routes with a local API key while keeping `/health` public.
+- Supporting multiple code-intelligence workflows from one indexed repository.
+
+## What I Learned
+
+- How to build a practical RAG workflow around source code.
+- How to combine FastAPI, Streamlit, ChromaDB, and Groq in one developer tool.
+- How to structure backend services so indexing, search, chat, and analysis remain maintainable.
+- How to expose AI features with traceable citations instead of ungrounded answers.
+
+## Future Improvements
+
+- Add committed screenshots and a short demo GIF.
+- Add more tests around repository import, chunking, and search behavior.
+- Add progress reporting for long indexing jobs.
+- Add optional local LLM support if the app is extended beyond the current Groq integration.
+- Add deployment notes for a hosted backend/frontend setup.
+
+## Interview Explanation
+
+**Problem:** Developers need to understand unfamiliar codebases quickly, but manual searching and reading takes time.
+
+**Solution:** I built a RAG-style assistant that imports repositories, indexes source chunks in ChromaDB, and provides semantic search, chat, architecture, README, setup, bug, and security workflows.
+
+**My role:** I implemented the FastAPI backend, Streamlit frontend, repository indexing flow, vector search integration, AI service routes, and tests.
+
+**Tech stack:** Python, FastAPI, Streamlit, ChromaDB, GitPython, sentence-transformers, Groq, pytest.
+
+**Main features:** Repo import, source chunking, semantic search, chat with citations, architecture summary, README/setup generation, bug and security helpers.
+
+**Challenges:** Reliable file reading, chunking source code, grounding AI outputs with citations, securing local routes, and organizing multiple AI workflows.
+
+**Output/demo:** A local developer tool for exploring and understanding repositories through searchable indexed code.
 
 ## License
+
 MIT
