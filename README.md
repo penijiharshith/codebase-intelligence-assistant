@@ -105,6 +105,37 @@ streamlit run app.py
 
 Open the Streamlit URL shown in the terminal.
 
+## Deploy on Render
+
+The repository includes a two-service Render Blueprint in `render.yaml`:
+
+- `codebase-intelligence-api` is a private FastAPI service with a 5 GB persistent
+  disk mounted at `/data`. Imported repositories and ChromaDB collections survive
+  redeployments.
+- `codebase-intelligence-ui` is the public Streamlit service. It reaches the API
+  through Render's private network; the API has no public URL.
+
+### Deploy steps
+
+1. Push this repository to GitHub and sign in to [Render](https://render.com).
+2. Select **New +** → **Blueprint**, then select this repository and its
+   `render.yaml` file.
+3. Provide `GROQ_API_KEY` when Render prompts for it.
+4. Enter the **same** long random `CODEBASE_API_KEY` for both services when
+   prompted. It secures frontend-to-backend requests over the private network.
+5. Open the public `codebase-intelligence-ui` URL and confirm the sidebar shows
+   **Backend Online**.
+
+The default plan is Render Starter because the private API and persistent disk
+are not available on the free tier. Do not expose the API publicly or commit
+either API key. The backend has one persistent disk and must run as a single
+instance; it is not safe to scale horizontally without moving repository and
+vector storage to shared services. The Streamlit service itself is public: for
+anything beyond a private demo, add end-user authentication and request limits
+before launch. The current import flow supports public GitHub HTTPS URLs; SSH
+repository URLs require a separately configured deploy key and are not part of
+this Render setup.
+
 ## Verification
 
 ```bash

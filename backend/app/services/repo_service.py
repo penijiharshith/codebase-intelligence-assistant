@@ -24,7 +24,9 @@ from app.utils.file_utils import should_ignore_directory, should_ignore_file
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-REPOS_DIR = BACKEND_DIR / "repos"
+REPOS_DIR = Path(
+    os.getenv("REPOS_DIR", str(BACKEND_DIR / "repos"))
+).expanduser().resolve()
 
 GITHUB_REPO_URL_PATTERN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:)"

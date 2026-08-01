@@ -229,7 +229,11 @@ def request_json(
     json: dict[str, Any] | None = None,
     timeout: int = 30,
 ) -> dict[str, Any]:
-    url = f"{base_url.rstrip('/')}{path}"
+    normalized_base_url = base_url.strip().rstrip("/")
+    if not normalized_base_url.startswith(("http://", "https://")):
+        normalized_base_url = f"http://{normalized_base_url}"
+
+    url = f"{normalized_base_url}{path}"
     headers = _build_headers(path)
 
     try:
