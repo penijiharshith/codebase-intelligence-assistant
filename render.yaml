@@ -48,7 +48,8 @@ services:
         value: "10000"
       - key: BACKEND_URL
         fromService:
+          type: pserv
           name: codebase-intelligence-api
-          type: hostport
+          property: hostport
       - key: CODEBASE_API_KEY
         sync: false
