@@ -105,36 +105,73 @@ streamlit run app.py
 
 Open the Streamlit URL shown in the terminal.
 
-## Deploy on Render
+## Deploy on Railway
 
-The repository includes a two-service Render Blueprint in `render.yaml`:
+Railway deploys this repository as two services. The FastAPI backend remains
+private and owns the persistent volume; the Streamlit frontend is the only
+public service.
 
-- `codebase-intelligence-api` is a private FastAPI service with a 5 GB persistent
-  disk mounted at `/data`. Imported repositories and ChromaDB collections survive
-  redeployments.
-- `codebase-intelligence-ui` is the public Streamlit service. It reaches the API
-  through Render's private network; the API has no public URL.
+### 1. Create and configure the services
 
-### Deploy steps
+1. Push this repository to GitHub, create a Railway project, and add two
+   GitHub-backed services from the same repository.
+2. Name the services exactly `codebase-intelligence-api` and
+   `codebase-intelligence-ui`.
+3. In the API service, set **Root Directory** to `/backend` and **Config as
+   Code** path to `/backend/railway.toml`.
+4. In the UI service, set **Root Directory** to `/frontend` and **Config as
+   Code** path to `/frontend/railway.toml`.
 
-1. Push this repository to GitHub and sign in to [Render](https://render.com).
-2. Select **New +** → **Blueprint**, then select this repository and its
-   `render.yaml` file.
-3. Provide `GROQ_API_KEY` when Render prompts for it.
-4. Enter the **same** long random `CODEBASE_API_KEY` for both services when
-   prompted. It secures frontend-to-backend requests over the private network.
-5. Open the public `codebase-intelligence-ui` URL and confirm the sidebar shows
-   **Backend Online**.
+Each root directory contains a Dockerfile, and its `railway.toml` explicitly
+selects Dockerfile builds. Railway builds both services independently.
 
-The default plan is Render Starter because the private API and persistent disk
-are not available on the free tier. Do not expose the API publicly or commit
-either API key. The backend has one persistent disk and must run as a single
-instance; it is not safe to scale horizontally without moving repository and
-vector storage to shared services. The Streamlit service itself is public: for
-anything beyond a private demo, add end-user authentication and request limits
-before launch. The current import flow supports public GitHub HTTPS URLs; SSH
-repository URLs require a separately configured deploy key and are not part of
-this Render setup.
+### 2. Configure the API service
+
+Set these Railway service variables. Mark both keys as sealed:
+
+```env
+GROQ_API_KEY=<your-groq-api-key>
+CODEBASE_API_KEY=<a-long-random-secret>
+REPOS_DIR=/data/repos
+CHROMA_DB_PATH=/data/chroma_db
+GROQ_MODEL=llama-3.3-70b-versatile
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=100
+TOP_K_DEFAULT=5
+LLM_TEMPERATURE=0.3
+LLM_TIMEOUT_SECONDS=180
+```
+
+Attach a Railway Volume to `codebase-intelligence-api` with mount path `/data`.
+The backend creates `/data/repos` and `/data/chroma_db` at startup, so imported
+repositories and ChromaDB data persist across deployments. Do not attach this
+volume to the UI service or run more than one API replica.
+
+### 3. Configure the UI service
+
+Set these Railway service variables:
+
+```env
+BACKEND_URL=http://${{codebase-intelligence-api.RAILWAY_PRIVATE_DOMAIN}}:${{codebase-intelligence-api.PORT}}
+CODEBASE_API_KEY=${{codebase-intelligence-api.CODEBASE_API_KEY}}
+```
+
+`BACKEND_URL` resolves to the API's Railway private DNS name and port at deploy
+time. The API therefore has no public domain and all UI-to-API traffic stays on
+Railway's private network.
+
+### 4. Deploy and verify
+
+1. Deploy the API service, then deploy the UI service.
+2. Generate a public domain only for `codebase-intelligence-ui`.
+3. Open the UI URL and confirm its sidebar reports **Backend Online**.
+4. Import a small public GitHub HTTPS repository and verify that search works.
+
+Do not commit secrets. The Streamlit UI is public after assigning its domain;
+add end-user authentication and request limits before sharing it broadly. The
+current import flow supports public GitHub HTTPS URLs; SSH repository URLs need
+a separately configured deploy key.
 
 ## Verification
 
