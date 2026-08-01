@@ -107,23 +107,26 @@ Open the Streamlit URL shown in the terminal.
 
 ## Deploy on Railway
 
-Railway deploys this repository as two services. The FastAPI backend remains
-private and owns the persistent volume; the Streamlit frontend is the only
-public service.
+Railway deploys this repository as two services. The root
+`docker-compose.yml` is the Railway-supported multi-service import format for
+this Python/Streamlit monorepo: it creates the API, UI, and API volume from one
+import. The FastAPI backend remains private and owns the persistent volume; the
+Streamlit frontend is the only public service.
 
 ### 1. Create and configure the services
 
-1. Push this repository to GitHub, create a Railway project, and add two
-   GitHub-backed services from the same repository.
-2. Name the services exactly `codebase-intelligence-api` and
-   `codebase-intelligence-ui`.
-3. In the API service, set **Root Directory** to `/backend` and **Config as
-   Code** path to `/backend/railway.toml`.
-4. In the UI service, set **Root Directory** to `/frontend` and **Config as
-   Code** path to `/frontend/railway.toml`.
+1. Push this repository to GitHub and create an empty Railway project.
+2. Import the root `docker-compose.yml` into the Railway project canvas. The
+   import creates `codebase-intelligence-api`, `codebase-intelligence-ui`, and
+   the `codebase-intelligence-data` volume as staged changes.
+3. Connect the same GitHub repository to each imported service.
+4. Confirm **Root Directory** is `/backend` for `codebase-intelligence-api` and
+   `/frontend` for `codebase-intelligence-ui`.
 
-Each root directory contains a Dockerfile, and its `railway.toml` explicitly
-selects Dockerfile builds. Railway builds both services independently.
+The Compose build contexts explicitly select `backend/Dockerfile` and
+`frontend/Dockerfile`; Railway therefore builds both services with Docker, not
+Railpack. No root `railway.json` is used because Railway configuration files
+configure a single service and cannot declare a multi-service Python monorepo.
 
 ### 2. Configure the API service
 
@@ -143,7 +146,8 @@ LLM_TEMPERATURE=0.3
 LLM_TIMEOUT_SECONDS=180
 ```
 
-Attach a Railway Volume to `codebase-intelligence-api` with mount path `/data`.
+The Compose import attaches the `codebase-intelligence-data` Railway Volume to
+`codebase-intelligence-api` at `/data`. Confirm that mount path after import.
 The backend creates `/data/repos` and `/data/chroma_db` at startup, so imported
 repositories and ChromaDB data persist across deployments. Do not attach this
 volume to the UI service or run more than one API replica.

@@ -1,0 +1,20 @@
+name: codebase-intelligence-assistant
+
+services:
+  codebase-intelligence-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      REPOS_DIR: /data/repos
+      CHROMA_DB_PATH: /data/chroma_db
+    volumes:
+      - codebase-intelligence-data:/data
+
+  codebase-intelligence-ui:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+volumes:
+  codebase-intelligence-data:
